@@ -1,0 +1,83 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/api';
+
+type Vehicle = {
+  id: string;
+  brand: string;
+  model: string;
+  year: number;
+  plate: string;
+  vin: string;
+  mileage: number;
+  status: string;
+  documents: { id: string; type: string; fileName: string; expiryDate?: string }[];
+  trackers: { id: string; provider: string; deviceId: string; status: string; lastSeenAt?: string }[];
+  driverContracts: { id: string; isActive: boolean; driver: { user: { firstName: string; lastName: string; email: string } } }[];
+};
+
+type Economics = { revenue: number; expense: number; margin: number; revenuePerKm: number | null; costPerKm: number | null };
+
+export default function VehicleDetailPage({ params }: { params: { id: string } }) {
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const [economics, setEconomics] = useState<Economics | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    Promise.all([
+      apiFetch<Vehicle>(`/vehicles/${params.id}`),
+      apiFetch<Economics>(`/vehicles/${params.id}/economics`),
+    ])
+      .then(([v, e]) => { setVehicle(v); setEconomics(e); })
+      .catch((err) => setError(err.message));
+  }, [params.id]);
+
+  if (error) return <main className="p-8 text-red-700">{error}</main>;
+  if (!vehicle) return <main className="p-8">Chargement...</main>;
+
+  const activeDriver = vehicle.driverContracts.find((contract) => contract.isActive)?.driver.user;
+
+  return (
+    <main className="min-h-screen bg-slate-100 p-8">
+      <Link href="/vehicles" className="text-sm text-mira-600">← Véhicules</Link>
+      <div className="mt-4 rounded-xl bg-white p-6 shadow-sm">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">{vehicle.brand} {vehicle.model}</h1>
+            <p className="mt-2 text-slate-500">{vehicle.plate} · {vehicle.vin}</p>
+          </div>
+          <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">{vehicle.status}</span>
+        </div>
+      </div>
+
+      <section className="mt-6 grid gap-4 md:grid-cols-4">
+        <Kpi label="Kilométrage" value={`${vehicle.mileage.toLocaleString('fr-FR')} km`} />
+        <Kpi label="CA" value={`${economics?.revenue ?? 0} €`} />
+        <Kpi label="Dépenses" value={`${economics?.expense ?? 0} €`} />
+        <Kpi label="Marge" value={`${economics?.margin ?? 0} €`} />
+      </section>
+
+      <section className="mt-6 grid gap-6 md:grid-cols-3">
+        <Panel title="Chauffeur actif">
+          {activeDriver ? `${activeDriver.firstName} ${activeDriver.lastName}` : 'Aucun chauffeur actif'}
+        </Panel>
+        <Panel title="Trackers GPS">
+          {vehicle.trackers.length ? vehicle.trackers.map((t) => `${t.provider} · ${t.deviceId}`).join(', ') : 'Aucun tracker'}
+        </Panel>
+        <Panel title="Documents">
+          {vehicle.documents.length ? `${vehicle.documents.length} document(s)` : 'Aucun document'}
+        </Panel>
+      </section>
+    </main>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-xl bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-slate-900">{value}</p></div>;
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return <div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="font-semibold text-slate-900">{title}</h2><p className="mt-3 text-sm text-slate-600">{children}</p></div>;
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 type User = { email: string; firstName: string; lastName: string; roles: string[] };
@@ -42,6 +43,11 @@ export default function DashboardPage() {
       </section>
 
       <section className="px-8">
+        <div className="mb-6 grid gap-4 md:grid-cols-3">
+          <Link href="/vehicles" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Véhicules →</Link>
+          <Link href="/drivers" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Chauffeurs →</Link>
+          <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
+        </div>
         <div className="rounded-xl bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900">Mégane 001</h2>
           <p className="mt-2 text-sm text-slate-500">Renault Mégane E-Tech — AA-001-AA — ACTIVE</p>
