@@ -1,0 +1,391 @@
+// MIRA OS — Prisma Schema v0.1
+// Source de vérité pour le modèle de données
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Core / Gouvernance
+// ============================================
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  siren     String?  @unique
+  address   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  legalEntities LegalEntity[]
+  users         User[]
+
+  @@map("companies")
+}
+
+model LegalEntity {
+  id        String   @id @default(uuid())
+  companyId String   @map("company_id")
+  name      String
+  siret     String?  @unique
+  type      String?  // SASU, SAS, SARL...
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  company  Company   @relation(fields: [companyId], references: [id])
+  vehicles Vehicle[]
+
+  @@map("legal_entities")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  companyId String   @map("company_id")
+  email     String   @unique
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  cognitoId String?  @unique @map("cognito_id")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  company   Company    @relation(fields: [companyId], references: [id])
+  roles     UserRole[]
+  driver    Driver?
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique // admin, manager, driver, viewer
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id       String @id @default(uuid())
+  resource String // vehicle, finance, driver, document, gps...
+  action   String // create, read, update, delete, approve
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  user User @relation(fields: [userId], references: [id])
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  action     String   // CREATE, UPDATE, DELETE, APPROVE
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  before     Json?
+  after      Json?
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================
+// Véhicules
+// ============================================
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+  SOLD
+}
+
+model Vehicle {
+  id              String        @id @default(uuid())
+  legalEntityId   String        @map("legal_entity_id")
+  brand           String
+  model           String
+  year            Int
+  vin             String        @unique
+  plate           String        @unique
+  mileage         Int           @default(0)
+  status          VehicleStatus @default(ACTIVE)
+  acquisitionDate DateTime?     @map("acquisition_date")
+  acquisitionCost Decimal?      @map("acquisition_cost") @db.Decimal(12, 2)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  legalEntity      LegalEntity          @relation(fields: [legalEntityId], references: [id])
+  documents        VehicleDocument[]
+  trackers         VehicleTracker[]
+  driverContracts  DriverContract[]
+  revenues         RevenueTransaction[]
+  expenses         Expense[]
+  maintenanceOrders MaintenanceOrder[]
+
+  @@map("vehicles")
+}
+
+model VehicleDocument {
+  id         String    @id @default(uuid())
+  vehicleId  String    @map("vehicle_id")
+  type       String    // insurance, registration, technical_control...
+  fileName   String    @map("file_name")
+  s3Key      String    @map("s3_key")
+  expiryDate DateTime? @map("expiry_date")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([expiryDate])
+  @@map("vehicle_documents")
+}
+
+// ============================================
+// GPS / Télématique
+// ============================================
+
+enum TrackerStatus {
+  ACTIVE
+  INACTIVE
+  DISCONNECTED
+}
+
+model VehicleTracker {
+  id         String        @id @default(uuid())
+  vehicleId  String        @map("vehicle_id")
+  provider   String        // vendor-agnostic: "queclink", "teltonika", etc.
+  deviceId   String        @map("device_id")
+  imei       String?       @unique
+  status     TrackerStatus @default(ACTIVE)
+  lastSeenAt DateTime?     @map("last_seen_at")
+  lastLat    Decimal?      @map("last_lat") @db.Decimal(10, 7)
+  lastLng    Decimal?      @map("last_lng") @db.Decimal(10, 7)
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  vehicle   Vehicle    @relation(fields: [vehicleId], references: [id])
+  positions Position[]
+  alerts    Alert[]
+
+  @@index([vehicleId])
+  @@map("vehicle_trackers")
+}
+
+model Position {
+  id         String   @id @default(uuid())
+  trackerId  String   @map("tracker_id")
+  latitude   Decimal  @db.Decimal(10, 7)
+  longitude  Decimal  @db.Decimal(10, 7)
+  speed      Decimal? @db.Decimal(6, 2) // km/h
+  heading    Int?     // 0-360
+  odometer   Int?     // km
+  ignition   Boolean?
+  battery    Decimal? @db.Decimal(4, 2) // volts
+  recordedAt DateTime @map("recorded_at")
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  tracker VehicleTracker @relation(fields: [trackerId], references: [id])
+
+  @@index([trackerId, recordedAt])
+  @@map("positions")
+}
+
+// ============================================
+// Chauffeurs
+// ============================================
+
+model Driver {
+  id            String    @id @default(uuid())
+  userId        String    @unique @map("user_id")
+  licenseNumber String    @map("license_number")
+  licenseExpiry DateTime  @map("license_expiry")
+  phone         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user      User             @relation(fields: [userId], references: [id])
+  contracts DriverContract[]
+
+  @@map("drivers")
+}
+
+model DriverContract {
+  id        String    @id @default(uuid())
+  driverId  String    @map("driver_id")
+  vehicleId String    @map("vehicle_id")
+  type      String    // employee, freelance, rental
+  startDate DateTime  @map("start_date")
+  endDate   DateTime? @map("end_date")
+  terms     Json?
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  driver  Driver  @relation(fields: [driverId], references: [id])
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@index([driverId])
+  @@index([vehicleId])
+  @@map("driver_contracts")
+}
+
+// ============================================
+// Finance
+// ============================================
+
+model RevenueTransaction {
+  id        String   @id @default(uuid())
+  vehicleId String   @map("vehicle_id")
+  date      DateTime
+  amount    Decimal  @db.Decimal(12, 2)
+  type      String   // trip, rental, other
+  platform  String?  // uber, bolt, direct...
+  tripRef   String?  @map("trip_ref")
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId, date])
+  @@map("revenue_transactions")
+}
+
+enum ExpenseCategory {
+  FUEL
+  INSURANCE
+  MAINTENANCE
+  TOLL
+  PARKING
+  TAX
+  CLEANING
+  LEASE
+  OTHER
+}
+
+model Expense {
+  id         String          @id @default(uuid())
+  vehicleId  String          @map("vehicle_id")
+  date       DateTime
+  amount     Decimal         @db.Decimal(12, 2)
+  category   ExpenseCategory
+  supplierId String?         @map("supplier_id")
+  description String?
+  receiptUrl String?         @map("receipt_url")
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  vehicle  Vehicle   @relation(fields: [vehicleId], references: [id])
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+
+  @@index([vehicleId, date])
+  @@index([category])
+  @@map("expenses")
+}
+
+model Supplier {
+  id        String   @id @default(uuid())
+  name      String
+  type      String?  // garage, insurance, fuel, other
+  contact   String?
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  expenses Expense[]
+
+  @@map("suppliers")
+}
+
+// ============================================
+// Maintenance
+// ============================================
+
+enum MaintenanceStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model MaintenanceOrder {
+  id          String            @id @default(uuid())
+  vehicleId   String            @map("vehicle_id")
+  type        String            // preventive, corrective, regulatory
+  description String
+  status      MaintenanceStatus @default(PLANNED)
+  scheduledAt DateTime?         @map("scheduled_at")
+  completedAt DateTime?         @map("completed_at")
+  mileageAt   Int?              @map("mileage_at")
+  totalCost   Decimal?          @map("total_cost") @db.Decimal(12, 2)
+  notes       String?
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([status])
+  @@map("maintenance_orders")
+}
+
+// ============================================
+// Alertes
+// ============================================
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model Alert {
+  id             String        @id @default(uuid())
+  type           String        // overspeed, disconnect, geofence_exit, maintenance_due, doc_expiry
+  vehicleTrackerId String?     @map("vehicle_tracker_id")
+  message        String
+  severity       AlertSeverity @default(WARNING)
+  acknowledgedAt DateTime?     @map("acknowledged_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  tracker VehicleTracker? @relation(fields: [vehicleTrackerId], references: [id])
+
+  @@index([type])
+  @@index([createdAt])
+  @@map("alerts")
+}
