@@ -1,0 +1,142 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+
+type Company = { id: string; name: string };
+type User = { id: string; email: string; firstName: string; lastName: string };
+
+export default function NewDriverPage() {
+  const router = useRouter();
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [mode, setMode] = useState<'new' | 'existing'>('new');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const [newUser, setNewUser] = useState({ companyId: '', email: '', firstName: '', lastName: '', password: '' });
+  const [existingUserId, setExistingUserId] = useState('');
+  const [profile, setProfile] = useState({ licenseNumber: '', licenseExpiry: '', phone: '' });
+
+  useEffect(() => {
+    apiFetch<Company[]>('/companies')
+      .then((list) => {
+        setCompanies(list);
+        if (list[0]) setNewUser((u) => ({ ...u, companyId: list[0].id }));
+      })
+      .catch((err) => setError(err.message));
+    apiFetch<User[]>('/users').then(setUsers).catch(() => {});
+  }, []);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      let userId = existingUserId;
+      if (mode === 'new') {
+        const created = await apiFetch<{ user?: { id: string }; id?: string }>('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(newUser),
+        });
+        userId = created.user?.id ?? created.id ?? '';
+      }
+      if (!userId) throw new Error('Utilisateur non résolu');
+      await apiFetch('/drivers', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          licenseNumber: profile.licenseNumber,
+          licenseExpiry: new Date(profile.licenseExpiry).toISOString(),
+          ...(profile.phone ? { phone: profile.phone } : {}),
+        }),
+      });
+      router.push('/drivers');
+    } catch (err) {
+      setError((err as Error).message);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-100 p-8">
+      <Link href="/drivers" className="text-sm text-mira-600">← Chauffeurs</Link>
+      <h1 className="mt-2 text-3xl font-bold text-slate-900">Nouveau chauffeur</h1>
+
+      <form onSubmit={submit} className="mt-6 max-w-2xl space-y-6 rounded-xl bg-white p-6 shadow-sm">
+        <FormError message={error} />
+
+        <div>
+          <span className="mb-2 block text-sm font-semibold text-slate-700">Compte utilisateur</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setMode('new')}
+              className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === 'new' ? 'bg-mira-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              Nouvel utilisateur
+            </button>
+            <button type="button" onClick={() => setMode('existing')}
+              className={`rounded-lg px-4 py-2 text-sm font-medium ${mode === 'existing' ? 'bg-mira-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              Utilisateur existant
+            </button>
+          </div>
+        </div>
+
+        {mode === 'new' ? (
+          <div className="space-y-5 rounded-lg border border-slate-200 p-4">
+            <Field label="Société">
+              <Select value={newUser.companyId} onChange={(e) => setNewUser((u) => ({ ...u, companyId: e.target.value }))} required>
+                <option value="" disabled>Sélectionner…</option>
+                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Prénom">
+                <TextInput value={newUser.firstName} onChange={(e) => setNewUser((u) => ({ ...u, firstName: e.target.value }))} required />
+              </Field>
+              <Field label="Nom">
+                <TextInput value={newUser.lastName} onChange={(e) => setNewUser((u) => ({ ...u, lastName: e.target.value }))} required />
+              </Field>
+            </div>
+            <Field label="Email">
+              <TextInput type="email" value={newUser.email} onChange={(e) => setNewUser((u) => ({ ...u, email: e.target.value }))} required />
+            </Field>
+            <Field label="Mot de passe" hint="8 caractères minimum">
+              <TextInput type="password" value={newUser.password} onChange={(e) => setNewUser((u) => ({ ...u, password: e.target.value }))} minLength={8} required />
+            </Field>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-slate-200 p-4">
+            <Field label="Utilisateur">
+              <Select value={existingUserId} onChange={(e) => setExistingUserId(e.target.value)} required>
+                <option value="" disabled>Sélectionner…</option>
+                {users.map((u) => <option key={u.id} value={u.id}>{u.firstName} {u.lastName} · {u.email}</option>)}
+              </Select>
+            </Field>
+          </div>
+        )}
+
+        <div className="space-y-5">
+          <span className="block text-sm font-semibold text-slate-700">Profil chauffeur</span>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="N° de permis">
+              <TextInput value={profile.licenseNumber} onChange={(e) => setProfile((p) => ({ ...p, licenseNumber: e.target.value }))} placeholder="FR123456789" required />
+            </Field>
+            <Field label="Expiration du permis">
+              <TextInput type="date" value={profile.licenseExpiry} onChange={(e) => setProfile((p) => ({ ...p, licenseExpiry: e.target.value }))} required />
+            </Field>
+          </div>
+          <Field label="Téléphone" hint="optionnel">
+            <TextInput value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="+33 6 12 34 56 78" />
+          </Field>
+        </div>
+
+        <div className="flex items-center gap-3 pt-2">
+          <SubmitButton loading={loading}>Créer le chauffeur</SubmitButton>
+          <Link href="/drivers" className="text-sm text-slate-500 hover:underline">Annuler</Link>
+        </div>
+      </form>
+    </main>
+  );
+}

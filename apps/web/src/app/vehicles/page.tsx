@@ -30,6 +30,7 @@ export default function VehiclesPage() {
           <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
           <h1 className="mt-2 text-3xl font-bold text-slate-900">Véhicules</h1>
         </div>
+        <Link href="/vehicles/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-mira-700">+ Nouveau véhicule</Link>
       </div>
 
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}

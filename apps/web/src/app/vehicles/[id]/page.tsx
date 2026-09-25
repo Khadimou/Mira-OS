@@ -48,7 +48,10 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
             <h1 className="text-3xl font-bold text-slate-900">{vehicle.brand} {vehicle.model}</h1>
             <p className="mt-2 text-slate-500">{vehicle.plate} · {vehicle.vin}</p>
           </div>
-          <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">{vehicle.status}</span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">{vehicle.status}</span>
+            <Link href={`/vehicles/${vehicle.id}/edit`} className="rounded-lg border border-mira-600 px-4 py-2 text-sm font-semibold text-mira-600 hover:bg-mira-50">Modifier</Link>
+          </div>
         </div>
       </div>
 

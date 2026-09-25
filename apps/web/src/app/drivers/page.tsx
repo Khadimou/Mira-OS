@@ -23,8 +23,13 @@ export default function DriversPage() {
 
   return (
     <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Chauffeurs</h1>
+      <div className="flex items-center justify-between">
+        <div>
+          <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
+          <h1 className="mt-2 text-3xl font-bold text-slate-900">Chauffeurs</h1>
+        </div>
+        <Link href="/drivers/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-mira-700">+ Nouveau chauffeur</Link>
+      </div>
 
       {error && <p className="mt-6 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
 
@@ -40,6 +45,9 @@ export default function DriversPage() {
                 <div className="flex justify-between"><dt className="text-slate-500">Expiration</dt><dd>{new Date(driver.licenseExpiry).toLocaleDateString('fr-FR')}</dd></div>
                 <div className="flex justify-between"><dt className="text-slate-500">Véhicule</dt><dd>{vehicle ? `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` : 'Aucun'}</dd></div>
               </dl>
+              <Link href={`/drivers/${driver.id}/assign`} className="mt-4 inline-block text-sm font-medium text-mira-600 hover:underline">
+                {vehicle ? 'Changer de véhicule' : '+ Affecter un véhicule'}
+              </Link>
             </div>
           );
         })}
