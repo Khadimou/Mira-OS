@@ -43,9 +43,12 @@ export default function DashboardPage() {
       </section>
 
       <section className="px-8">
-        <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <div className="mb-6 grid gap-4 md:grid-cols-3 lg:grid-cols-6">
           <Link href="/vehicles" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Véhicules →</Link>
           <Link href="/drivers" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Chauffeurs →</Link>
+          <Link href="/revenues" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Recettes →</Link>
+          <Link href="/expenses" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Dépenses →</Link>
+          <Link href="/suppliers" className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">Fournisseurs →</Link>
           <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
         </div>
         <div className="rounded-xl bg-white p-6 shadow-sm">
