@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
+import { CoreModule } from './core/core.module';
+import { AuditInterceptor } from './core/interceptors/audit.interceptor';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -10,7 +14,10 @@ import { HealthController } from './health.controller';
       envFilePath: ['.env', '../../.env'],
     }),
     PrismaModule,
+    AuthModule,
+    CoreModule,
   ],
   controllers: [HealthController],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
 })
 export class AppModule {}
