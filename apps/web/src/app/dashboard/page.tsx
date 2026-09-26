@@ -53,10 +53,11 @@ export default function DashboardPage() {
         <Kpi label="Véhicules actifs" value={data ? `${data.fleet.activeVehicles}/${data.fleet.totalVehicles}` : '—'} />
       </section>
 
-      <section className="grid gap-4 px-8 md:grid-cols-3">
+      <section className="grid gap-4 px-8 md:grid-cols-4">
         <Kpi label="Contrats actifs" value={data ? String(data.fleet.activeContracts) : '—'} small />
         <Kpi label="Docs expirant (30j)" value={data ? String(data.alerts.expiringDocsCount) : '—'} small tone={data && data.alerts.expiringDocsCount > 0 ? 'amber' : 'slate'} />
         <Kpi label="Maintenance à venir" value={data ? String(data.alerts.upcomingMaintenance) : '—'} small />
+        <Link href="/alerts"><Kpi label="Alertes ouvertes" value={data ? String(data.alerts.open) : '—'} small tone={data && data.alerts.open > 0 ? 'red' : 'slate'} /></Link>
       </section>
 
       <section className="px-8 pt-8">
@@ -116,6 +117,7 @@ export default function DashboardPage() {
           <NavCard href="/expenses" label="Dépenses" />
           <NavCard href="/suppliers" label="Fournisseurs" />
           <NavCard href="/maintenance" label="Maintenance" />
+          <NavCard href="/alerts" label="Alertes" />
           <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
         </div>
       </section>
