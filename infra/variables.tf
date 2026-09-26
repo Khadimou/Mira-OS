@@ -27,3 +27,9 @@ variable "domain_name" {
   type        = string
   default     = ""
 }
+
+variable "database_url" {
+  description = "PostgreSQL connection string for the GPS consumer Lambda (Neon)"
+  type        = string
+  sensitive   = true
+}

@@ -45,3 +45,6 @@ npm-debug.log*
 coverage/
 .neon
 tsconfig.tsbuildinfo
+infra/.build/
+*.auto.tfvars
+infra/lambda/*/node_modules/
