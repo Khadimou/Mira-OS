@@ -10,6 +10,7 @@ import { FinanceModule } from './finance/finance.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { AlertsModule } from './alerts/alerts.module';
+import { TrackersModule } from './trackers/trackers.module';
 import { AuditInterceptor } from './core/interceptors/audit.interceptor';
 import { HealthController } from './health.controller';
 
@@ -28,6 +29,7 @@ import { HealthController } from './health.controller';
     DashboardModule,
     MaintenanceModule,
     AlertsModule,
+    TrackersModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],

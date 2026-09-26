@@ -118,6 +118,8 @@ export default function DashboardPage() {
           <NavCard href="/suppliers" label="Fournisseurs" />
           <NavCard href="/maintenance" label="Maintenance" />
           <NavCard href="/alerts" label="Alertes" />
+          <NavCard href="/trackers" label="Traceurs GPS" />
+          <NavCard href="/map" label="Carte GPS" />
           <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
         </div>
       </section>
