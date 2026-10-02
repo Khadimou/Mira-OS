@@ -48,3 +48,4 @@ tsconfig.tsbuildinfo
 infra/.build/
 *.auto.tfvars
 infra/lambda/*/node_modules/
+infra/packaged.yaml
