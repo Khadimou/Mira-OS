@@ -99,7 +99,7 @@ export default function ExpensesPage() {
           <Field label="Date">
             <TextInput type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} required />
           </Field>
-          <Field label="Montant (€)">
+          <Field label="Montant (FCFA)">
             <TextInput type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} required />
           </Field>
           <Field label="Catégorie">
@@ -135,7 +135,7 @@ export default function ExpensesPage() {
             </Select>
           </div>
         </div>
-        <p className="text-sm text-slate-600">Total : <span className="text-lg font-bold text-red-700">{data.total.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span> ({data.count})</p>
+        <p className="text-sm text-slate-600">Total : <span className="text-lg font-bold text-red-700">{`${Math.round(data.total).toLocaleString('fr-FR')} FCFA`}</span> ({data.count})</p>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-sm">
@@ -151,7 +151,7 @@ export default function ExpensesPage() {
                 <td className="p-4"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">{CATEGORIES[x.category] ?? x.category}</span></td>
                 <td className="p-4">{x.supplier?.name ?? '—'}</td>
                 <td className="p-4 text-slate-500">{x.description ?? '—'}</td>
-                <td className="p-4 text-right font-medium">{Number(x.amount).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</td>
+                <td className="p-4 text-right font-medium">{`${Math.round(Number(x.amount)).toLocaleString('fr-FR')} FCFA`}</td>
                 <td className="p-4 text-right"><button onClick={() => remove(x.id)} className="text-xs text-red-500 hover:underline">Suppr.</button></td>
               </tr>
             ))}

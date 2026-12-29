@@ -57,9 +57,9 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
 
       <section className="mt-6 grid gap-4 md:grid-cols-4">
         <Kpi label="Kilométrage" value={`${vehicle.mileage.toLocaleString('fr-FR')} km`} />
-        <Kpi label="CA" value={`${economics?.revenue ?? 0} €`} />
-        <Kpi label="Dépenses" value={`${economics?.expense ?? 0} €`} />
-        <Kpi label="Marge" value={`${economics?.margin ?? 0} €`} />
+        <Kpi label="CA" value={`${Math.round(economics?.revenue ?? 0).toLocaleString('fr-FR')} FCFA`} />
+        <Kpi label="Dépenses" value={`${Math.round(economics?.expense ?? 0).toLocaleString('fr-FR')} FCFA`} />
+        <Kpi label="Marge" value={`${Math.round(economics?.margin ?? 0).toLocaleString('fr-FR')} FCFA`} />
       </section>
 
       <section className="mt-6 grid gap-6 md:grid-cols-3">

@@ -16,7 +16,7 @@ type Summary = {
   recent: { kind: 'revenue' | 'expense'; id: string; date: string; amount: number; label: string; vehicle: string }[];
 };
 
-const eur = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+const eur = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -118,6 +118,9 @@ export default function DashboardPage() {
           <NavCard href="/suppliers" label="Fournisseurs" />
           <NavCard href="/maintenance" label="Maintenance" />
           <NavCard href="/alerts" label="Alertes" />
+          <NavCard href="/journal" label="Journal quotidien" />
+          <NavCard href="/journal/synthese" label="Synthese mensuelle" />
+          <NavCard href="/settings" label="Parametres" />
           <NavCard href="/trackers" label="Traceurs GPS" />
           <NavCard href="/map" label="Carte GPS" />
           <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
@@ -160,10 +163,10 @@ function Chart({ series }: { series: SeriesPoint[] }) {
         return (
           <g key={s.date}>
             <rect x={x} y={H - pad - rh} width={half} height={rh} fill="#22c55e" rx={1}>
-              <title>{`${s.date} · Recettes ${s.revenue}€`}</title>
+              <title>{`${s.date} · Recettes ${s.revenue} FCFA`}</title>
             </rect>
             <rect x={x + half} y={H - pad - eh} width={half} height={eh} fill="#f87171" rx={1}>
-              <title>{`${s.date} · Dépenses ${s.expense}€`}</title>
+              <title>{`${s.date} · Depenses ${s.expense} FCFA`}</title>
             </rect>
           </g>
         );

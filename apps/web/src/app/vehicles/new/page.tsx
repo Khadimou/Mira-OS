@@ -123,7 +123,7 @@ export default function NewVehiclePage() {
           <Field label="Date d'acquisition" hint="optionnel">
             <TextInput type="date" value={form.acquisitionDate} onChange={(e) => update('acquisitionDate', e.target.value)} />
           </Field>
-          <Field label="Coût d'acquisition (€)" hint="optionnel">
+          <Field label="Coût d'acquisition (FCFA)" hint="optionnel">
             <TextInput type="number" value={form.acquisitionCost} onChange={(e) => update('acquisitionCost', e.target.value)} min={0} step="0.01" />
           </Field>
         </div>

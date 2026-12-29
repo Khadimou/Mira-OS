@@ -129,7 +129,7 @@ export default function MaintenancePage() {
           <Field label="Km au compteur">
             <TextInput type="number" min={0} value={form.mileageAt} onChange={(e) => setForm((f) => ({ ...f, mileageAt: e.target.value }))} />
           </Field>
-          <Field label="Coût total (€)">
+          <Field label="Coût total (FCFA)">
             <TextInput type="number" min={0} step="0.01" value={form.totalCost} onChange={(e) => setForm((f) => ({ ...f, totalCost: e.target.value }))} />
           </Field>
           <Field label="Notes">
@@ -156,7 +156,7 @@ export default function MaintenancePage() {
         </div>
         <p className="text-sm text-slate-600">
           {data.count} ordre(s) · Coût total :
-          <span className="ml-1 font-bold text-slate-800">{data.totalCost.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span>
+          <span className="ml-1 font-bold text-slate-800">{`${Math.round(data.totalCost).toLocaleString('fr-FR')} FCFA`}</span>
         </p>
       </div>
 
@@ -175,7 +175,7 @@ export default function MaintenancePage() {
                   {order.scheduledAt && <div><dt className="inline">Planifié le </dt><dd className="inline font-medium text-slate-600">{new Date(order.scheduledAt).toLocaleDateString('fr-FR')}</dd></div>}
                   {order.completedAt && <div><dt className="inline">Terminé le </dt><dd className="inline font-medium text-slate-600">{new Date(order.completedAt).toLocaleDateString('fr-FR')}</dd></div>}
                   {order.mileageAt && <div><dt className="inline">Km : </dt><dd className="inline font-medium text-slate-600">{order.mileageAt.toLocaleString('fr-FR')}</dd></div>}
-                  {order.totalCost && <div><dt className="inline">Coût : </dt><dd className="inline font-medium text-slate-600">{Number(order.totalCost).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</dd></div>}
+                  {order.totalCost && <div><dt className="inline">Coût : </dt><dd className="inline font-medium text-slate-600">{`${Math.round(Number(order.totalCost)).toLocaleString('fr-FR')} FCFA`}</dd></div>}
                   {order.notes && <div><dt className="inline">Notes : </dt><dd className="inline text-slate-500">{order.notes}</dd></div>}
                 </dl>
               </div>

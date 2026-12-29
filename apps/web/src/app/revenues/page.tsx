@@ -85,7 +85,7 @@ export default function RevenuesPage() {
           <Field label="Date">
             <TextInput type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} required />
           </Field>
-          <Field label="Montant (€)">
+          <Field label="Montant (FCFA)">
             <TextInput type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} required />
           </Field>
           <Field label="Type">
@@ -109,7 +109,7 @@ export default function RevenuesPage() {
             {vehicles.map((v) => <option key={v.id} value={v.id}>{v.plate}</option>)}
           </Select>
         </div>
-        <p className="text-sm text-slate-600">Total : <span className="text-lg font-bold text-green-700">{data.total.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span> ({data.count})</p>
+        <p className="text-sm text-slate-600">Total : <span className="text-lg font-bold text-green-700">{`${Math.round(data.total).toLocaleString('fr-FR')} FCFA`}</span> ({data.count})</p>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-sm">
@@ -124,7 +124,7 @@ export default function RevenuesPage() {
                 <td className="p-4">{r.vehicle.plate}</td>
                 <td className="p-4">{r.type}</td>
                 <td className="p-4">{r.platform ?? '—'}</td>
-                <td className="p-4 text-right font-medium">{Number(r.amount).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</td>
+                <td className="p-4 text-right font-medium">{`${Math.round(Number(r.amount)).toLocaleString('fr-FR')} FCFA`}</td>
                 <td className="p-4 text-right"><button onClick={() => remove(r.id)} className="text-xs text-red-500 hover:underline">Suppr.</button></td>
               </tr>
             ))}
