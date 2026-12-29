@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { money, currentMonth } from '@/lib/format';
 import { Field, Select, TextInput } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = { id: string; brand: string; model: string; plate: string };
 type Synthesis = {
@@ -44,9 +45,7 @@ export default function SynthesePage() {
   const cur = data?.currency ?? 'FCFA';
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href={`/journal?vehicleId=${vehicleId}&month=${month}`} className="text-sm text-mira-600">&larr; Journal</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Synthese mensuelle</h1>
+    <AppShell title="Synthese mensuelle" action={<Link href={`/journal?vehicleId=${vehicleId}&month=${month}`} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">&larr; Journal</Link>}>
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -110,7 +109,7 @@ export default function SynthesePage() {
           </section>
         </>
       )}
-    </main>
+    </AppShell>
   );
 }
 

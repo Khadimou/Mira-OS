@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = { id: string; plate: string; brand: string; model: string };
 type Order = {
@@ -90,9 +90,7 @@ export default function MaintenancePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Maintenance</h1>
+    <AppShell title="Maintenance">
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -192,6 +190,6 @@ export default function MaintenancePage() {
           <div className="rounded-xl bg-white p-8 text-center text-slate-400 shadow-sm">Aucun ordre de maintenance</div>
         )}
       </div>
-    </main>
+    </AppShell>
   );
 }

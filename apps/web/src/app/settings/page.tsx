@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Config = {
   currency: string;
@@ -49,10 +49,7 @@ export default function SettingsPage() {
     setForm((f) => (f ? { ...f, [k]: k === 'currency' ? v : Number(v) } : f));
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">&larr; Dashboard</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Parametres financiers</h1>
-      <p className="mt-1 text-sm text-slate-500">Appliques au calcul de la synthese mensuelle du journal.</p>
+    <AppShell title="Parametres financiers" subtitle="Appliques au calcul de la synthese mensuelle du journal.">
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -73,6 +70,6 @@ export default function SettingsPage() {
           </div>
         </form>
       )}
-    </main>
+    </AppShell>
   );
 }

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { money, currentMonth } from '@/lib/format';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = { id: string; brand: string; model: string; plate: string };
 type Config = { currency: string; commissionRate: number };
@@ -143,12 +144,10 @@ export default function JournalPage() {
   );
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">&larr; Dashboard</Link>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-slate-900">Journal quotidien</h1>
-        <Link href={`/journal/synthese?vehicleId=${vehicleId}&month=${month}`} className="rounded-lg bg-mira-600 px-4 py-2 text-sm font-semibold text-white hover:bg-mira-700">Synthese mensuelle &rarr;</Link>
-      </div>
+    <AppShell
+      title="Journal quotidien"
+      action={<Link href={`/journal/synthese?vehicleId=${vehicleId}&month=${month}`} className="rounded-lg bg-mira-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-mira-700">Synthese mensuelle &rarr;</Link>}
+    >
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -248,6 +247,6 @@ export default function JournalPage() {
           )}
         </table>
       </div>
-    </main>
+    </AppShell>
   );
 }

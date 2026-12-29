@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = { id: string; brand: string; model: string; plate: string };
 type Revenue = {
@@ -66,9 +66,7 @@ export default function RevenuesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Recettes</h1>
+    <AppShell title="Recettes">
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -132,6 +130,6 @@ export default function RevenuesPage() {
           </tbody>
         </table>
       </div>
-    </main>
+    </AppShell>
   );
 }

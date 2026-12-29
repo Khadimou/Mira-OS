@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Supplier = {
   id: string;
@@ -49,9 +49,7 @@ export default function SuppliersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Fournisseurs</h1>
+    <AppShell title="Fournisseurs">
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -93,6 +91,6 @@ export default function SuppliersPage() {
           <div className="col-span-full rounded-xl bg-white p-8 text-center text-slate-400 shadow-sm">Aucun fournisseur</div>
         )}
       </div>
-    </main>
+    </AppShell>
   );
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import AppShell from '@/components/AppShell';
 
 type Driver = {
   id: string;
@@ -22,14 +23,7 @@ export default function DriversPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Chauffeurs</h1>
-        </div>
-        <Link href="/drivers/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-mira-700">+ Nouveau chauffeur</Link>
-      </div>
+    <AppShell title="Chauffeurs" action={<Link href="/drivers/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-mira-700">+ Nouveau chauffeur</Link>}>
 
       {error && <p className="mt-6 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
 
@@ -58,6 +52,6 @@ export default function DriversPage() {
           Aucun chauffeur créé pour l'instant.
         </div>
       )}
-    </main>
+    </AppShell>
   );
 }

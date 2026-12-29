@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = {
   id: string;
@@ -24,14 +25,7 @@ export default function VehiclesPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <Link href="/dashboard" className="text-sm text-mira-600">← Dashboard</Link>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Véhicules</h1>
-        </div>
-        <Link href="/vehicles/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-mira-700">+ Nouveau véhicule</Link>
-      </div>
+    <AppShell title="Vehicules" action={<Link href="/vehicles/new" className="rounded-lg bg-mira-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-mira-700">+ Nouveau vehicule</Link>}>
 
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
 
@@ -63,6 +57,6 @@ export default function VehiclesPage() {
           </tbody>
         </table>
       </div>
-    </main>
+    </AppShell>
   );
 }

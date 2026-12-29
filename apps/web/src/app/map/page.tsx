@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { apiFetch } from "@/lib/api";
+import AppShell from '@/components/AppShell';
 
 type Tracker = {
   id: string;
@@ -116,16 +117,9 @@ export default function MapPage() {
   }, [selected]);
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <div className="flex items-center justify-between px-6 py-4 bg-white border-b">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-800">&larr; Tableau de bord</Link>
-          <h1 className="text-xl font-semibold">Carte GPS</h1>
-        </div>
-        <Link href="/trackers" className="text-sm rounded bg-gray-900 text-white px-3 py-1.5 hover:bg-gray-700">Gerer les traceurs</Link>
-      </div>
+    <AppShell title="Carte GPS" fluid action={<Link href="/trackers" className="rounded-lg bg-mira-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-mira-700">Gerer les traceurs</Link>}>
       {error && <div className="mx-6 mt-4 rounded bg-red-50 text-red-700 px-4 py-2 text-sm">{error}</div>}
-      <div className="flex gap-4 p-4" style={{ height: "calc(100vh - 65px)" }}>
+      <div className="flex gap-4 p-4" style={{ height: "calc(100vh - 64px)" }}>
         <aside className="w-72 shrink-0 overflow-auto rounded-lg bg-white border p-3">
           <div className="flex items-center justify-between mb-2">
             <h2 className="font-medium text-sm">Traceurs ({trackers.length})</h2>
@@ -154,6 +148,6 @@ export default function MapPage() {
         </aside>
         <div ref={mapContainer} className="flex-1 rounded-lg overflow-hidden border" />
       </div>
-    </main>
+    </AppShell>
   );
 }

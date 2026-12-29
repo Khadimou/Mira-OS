@@ -3,14 +3,10 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'MIRA OS',
-  description: 'Système d\'exploitation numérique MIRA',
+  description: "Systeme d'exploitation numerique MIRA",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
       <body>{children}</body>

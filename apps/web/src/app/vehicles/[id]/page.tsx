@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = {
   id: string;
@@ -40,8 +41,8 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
   const activeDriver = vehicle.driverContracts.find((contract) => contract.isActive)?.driver.user;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/vehicles" className="text-sm text-mira-600">← Véhicules</Link>
+    <AppShell title="Fiche vehicule">
+      <Link href="/vehicles" className="mb-5 inline-block text-sm font-medium text-mira-600 hover:text-mira-700">← Vehicules</Link>
       <div className="mt-4 rounded-xl bg-white p-6 shadow-sm">
         <div className="flex items-start justify-between">
           <div>
@@ -73,7 +74,7 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
           {vehicle.documents.length ? `${vehicle.documents.length} document(s)` : 'Aucun document'}
         </Panel>
       </section>
-    </main>
+    </AppShell>
   );
 }
 

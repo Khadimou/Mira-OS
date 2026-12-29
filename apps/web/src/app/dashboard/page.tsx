@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import AppShell from '@/components/AppShell';
 
-type User = { email: string; firstName: string; lastName: string; roles: string[] };
 type SeriesPoint = { date: string; revenue: number; expense: number };
 type Summary = {
   period: { month: string; windowDays: number };
@@ -19,30 +19,15 @@ type Summary = {
 const eur = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
 
 export default function DashboardPage() {
-  const [user, setUser] = useState<User | null>(null);
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const stored = typeof window !== 'undefined' ? localStorage.getItem('mira_user') : null;
-    if (stored) setUser(JSON.parse(stored));
     apiFetch<Summary>('/dashboard/summary?days=30').then(setData).catch((e) => setError(e.message));
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-100">
-      <header className="border-b bg-white px-8 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-mira-600">MIRA OS</p>
-            <h1 className="text-2xl font-bold text-slate-900">Command Center</h1>
-          </div>
-          <div className="text-right text-sm text-slate-500">
-            <p>{user ? `${user.firstName} ${user.lastName}` : 'Utilisateur'}</p>
-            <p>{user?.roles?.join(', ')}</p>
-          </div>
-        </div>
-      </header>
+    <AppShell title="Tableau de bord" fluid>
 
       {error && <p className="mx-8 mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -108,25 +93,7 @@ export default function DashboardPage() {
           ) : <p className="text-sm text-slate-400">Aucune opération récente.</p>}
         </div>
       </section>
-
-      <section className="px-8 pb-10">
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
-          <NavCard href="/vehicles" label="Véhicules" />
-          <NavCard href="/drivers" label="Chauffeurs" />
-          <NavCard href="/revenues" label="Recettes" />
-          <NavCard href="/expenses" label="Dépenses" />
-          <NavCard href="/suppliers" label="Fournisseurs" />
-          <NavCard href="/maintenance" label="Maintenance" />
-          <NavCard href="/alerts" label="Alertes" />
-          <NavCard href="/journal" label="Journal quotidien" />
-          <NavCard href="/journal/synthese" label="Synthese mensuelle" />
-          <NavCard href="/settings" label="Parametres" />
-          <NavCard href="/trackers" label="Traceurs GPS" />
-          <NavCard href="/map" label="Carte GPS" />
-          <Link href="/login" className="rounded-xl bg-white p-5 font-semibold text-slate-500 shadow-sm hover:bg-slate-50">Changer de session</Link>
-        </div>
-      </section>
-    </main>
+    </AppShell>
   );
 }
 
@@ -142,11 +109,6 @@ function Kpi({ label, value, tone = 'slate', small }: { label: string; value: st
   );
 }
 
-function NavCard({ href, label }: { href: string; label: string }) {
-  return (
-    <Link href={href} className="rounded-xl bg-white p-5 font-semibold text-mira-700 shadow-sm hover:bg-mira-50">{label} →</Link>
-  );
-}
 
 function Chart({ series }: { series: SeriesPoint[] }) {
   const max = Math.max(1, ...series.map((s) => Math.max(s.revenue, s.expense)));

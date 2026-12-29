@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Field, TextInput, Select, SubmitButton, FormError } from "@/components/Form";
+import AppShell from '@/components/AppShell';
 
 type Vehicle = { id: string; brand: string; model: string; plate: string };
 type Tracker = {
@@ -69,14 +70,7 @@ export default function TrackersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-800">&larr; Tableau de bord</Link>
-          <h1 className="text-2xl font-semibold">Traceurs GPS</h1>
-        </div>
-        <Link href="/map" className="text-sm rounded bg-blue-600 text-white px-3 py-1.5 hover:bg-blue-500">Voir la carte</Link>
-      </div>
+    <AppShell title="Traceurs GPS" action={<Link href="/map" className="rounded-lg bg-mira-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-mira-700">Voir la carte</Link>}>
 
       {error && <FormError message={error} />}
 
@@ -134,6 +128,6 @@ export default function TrackersPage() {
           </table>
         </div>
       </div>
-    </main>
+    </AppShell>
   );
 }

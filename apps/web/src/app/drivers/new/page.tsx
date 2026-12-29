@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Company = { id: string; name: string };
 type User = { id: string; email: string; firstName: string; lastName: string };
@@ -62,9 +63,8 @@ export default function NewDriverPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/drivers" className="text-sm text-mira-600">← Chauffeurs</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Nouveau chauffeur</h1>
+    <AppShell title="Nouveau chauffeur">
+      <Link href="/drivers" className="mb-5 inline-block text-sm font-medium text-mira-600 hover:text-mira-700">← Chauffeurs</Link>
 
       <form onSubmit={submit} className="mt-6 max-w-2xl space-y-6 rounded-xl bg-white p-6 shadow-sm">
         <FormError message={error} />
@@ -137,6 +137,6 @@ export default function NewDriverPage() {
           <Link href="/drivers" className="text-sm text-slate-500 hover:underline">Annuler</Link>
         </div>
       </form>
-    </main>
+    </AppShell>
   );
 }

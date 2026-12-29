@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type Vehicle = {
   id: string;
@@ -68,9 +69,8 @@ export default function EditVehiclePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href={`/vehicles/${id}`} className="text-sm text-mira-600">← Fiche véhicule</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Modifier le véhicule</h1>
+    <AppShell title="Modifier le véhicule">
+      <Link href={`/vehicles/${id}`} className="mb-5 inline-block text-sm font-medium text-mira-600 hover:text-mira-700">← Fiche véhicule</Link>
 
       {!ready && !error && <p className="mt-6 text-slate-500">Chargement…</p>}
 
@@ -120,6 +120,6 @@ export default function EditVehiclePage() {
           </div>
         </form>
       )}
-    </main>
+    </AppShell>
   );
 }

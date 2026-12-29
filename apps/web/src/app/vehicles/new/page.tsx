@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
+import AppShell from '@/components/AppShell';
 
 type LegalEntity = { id: string; name: string; company: { name: string } };
 
@@ -67,9 +68,8 @@ export default function NewVehiclePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <Link href="/vehicles" className="text-sm text-mira-600">← Véhicules</Link>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900">Nouveau véhicule</h1>
+    <AppShell title="Nouveau véhicule">
+      <Link href="/vehicles" className="mb-5 inline-block text-sm font-medium text-mira-600 hover:text-mira-700">← Véhicules</Link>
 
       <form onSubmit={submit} className="mt-6 max-w-2xl space-y-5 rounded-xl bg-white p-6 shadow-sm">
         <FormError message={error} />
@@ -133,6 +133,6 @@ export default function NewVehiclePage() {
           <Link href="/vehicles" className="text-sm text-slate-500 hover:underline">Annuler</Link>
         </div>
       </form>
-    </main>
+    </AppShell>
   );
 }
