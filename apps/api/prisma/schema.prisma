@@ -160,6 +160,7 @@ model Vehicle {
   revenues         RevenueTransaction[]
   expenses         Expense[]
   maintenanceOrders MaintenanceOrder[]
+  dailyLogs        DailyLog[]
 
   @@map("vehicles")
 }
@@ -389,4 +390,40 @@ model Alert {
   @@index([type])
   @@index([createdAt])
   @@map("alerts")
+}
+
+// ============================================
+// Journal quotidien (inspire du suivi Excel MIRA Mobility)
+// ============================================
+
+model DailyLog {
+  id             String   @id @default(uuid())
+  vehicleId      String   @map("vehicle_id")
+  date           DateTime @db.Date
+  grossRevenue   Decimal  @default(0) @map("gross_revenue") @db.Decimal(14, 2) // CA brut Yango
+  commissionRate Decimal? @map("commission_rate") @db.Decimal(5, 4) // override; null => parametre global
+  fuel           Decimal  @default(0) @db.Decimal(14, 2) // carburant
+  otherExpenses  Decimal  @default(0) @map("other_expenses") @db.Decimal(14, 2)
+  kmStart        Int?     @map("km_start")
+  kmEnd          Int?     @map("km_end")
+  rides          Int?     // nombre de courses
+  amountReceived Decimal? @map("amount_received") @db.Decimal(14, 2) // versement recu
+  notes          String?  // incidents / observations
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@unique([vehicleId, date])
+  @@index([vehicleId, date])
+  @@map("daily_logs")
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  label     String?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
 }
