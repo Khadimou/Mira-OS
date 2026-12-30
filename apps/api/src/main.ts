@@ -34,8 +34,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, document);
 
-  const port = config.get<number>('API_PORT', 3001);
-  await app.listen(port);
+  const port = Number(process.env.PORT) || config.get<number>('API_PORT', 3001);
+  await app.listen(port, '0.0.0.0');
   console.log(`🚀 MIRA OS API running on http://localhost:${port}/${prefix}`);
   console.log(`📄 Swagger docs: http://localhost:${port}/docs`);
 }
