@@ -201,6 +201,23 @@ model VehicleDocument {
   @@map("vehicle_documents")
 }
 
+model DriverDocument {
+  id         String    @id @default(uuid())
+  driverId   String    @map("driver_id")
+  type       String    // contract, license, id_card, medical, other
+  fileName   String    @map("file_name")
+  s3Key      String?   @map("s3_key")
+  url        String?   @map("file_url")
+  expiryDate DateTime? @map("expiry_date")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  driver Driver @relation(fields: [driverId], references: [id])
+
+  @@index([driverId])
+  @@index([expiryDate])
+  @@map("driver_documents")
+}
+
 // ============================================
 // GPS / Télématique
 // ============================================
@@ -272,6 +289,8 @@ model Driver {
 
   user      User             @relation(fields: [userId], references: [id])
   contracts DriverContract[]
+  documents DriverDocument[]
+  alerts    Alert[]
 
   @@map("drivers")
 }
@@ -409,6 +428,7 @@ model Alert {
   type           String        // overspeed, disconnect, geofence_exit, maintenance_due, doc_expiry
   vehicleTrackerId String?     @map("vehicle_tracker_id")
   vehicleId      String?       @map("vehicle_id")
+  driverId       String?       @map("driver_id")
   message        String
   severity       AlertSeverity @default(WARNING)
   acknowledgedAt DateTime?     @map("acknowledged_at")
@@ -416,10 +436,12 @@ model Alert {
 
   tracker VehicleTracker? @relation(fields: [vehicleTrackerId], references: [id])
   vehicle Vehicle?        @relation(fields: [vehicleId], references: [id])
+  driver  Driver?         @relation(fields: [driverId], references: [id])
 
   @@index([type])
   @@index([createdAt])
   @@index([vehicleId])
+  @@index([driverId])
   @@map("alerts")
 }
 

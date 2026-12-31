@@ -70,8 +70,12 @@ export class AlertsService {
       where: { licenseExpiry: { lte: horizon } },
       include: { user: { select: { firstName: true, lastName: true } } },
     });
+    const driverDocs = await this.prisma.driverDocument.findMany({
+      where: { expiryDate: { not: null, lte: horizon } },
+      include: { driver: { include: { user: { select: { firstName: true, lastName: true } } } } },
+    });
 
-    const toCreate: { type: string; message: string; severity: 'WARNING' | 'CRITICAL'; vehicleId?: string }[] = [];
+    const toCreate: { type: string; message: string; severity: 'WARNING' | 'CRITICAL'; vehicleId?: string; driverId?: string }[] = [];
 
     for (const d of docs) {
       const expired = d.expiryDate! < now;
@@ -92,10 +96,21 @@ export class AlertsService {
       }
     }
 
+    for (const dd of driverDocs) {
+      const expired = dd.expiryDate! < now;
+      const date = dd.expiryDate!.toLocaleDateString('fr-FR');
+      const name = `${dd.driver.user.firstName} ${dd.driver.user.lastName}`;
+      const message = `${dd.type} - ${name} expire le ${date} (${dd.fileName})`;
+      if (!seen.has(message)) {
+        toCreate.push({ type: 'doc_expiry', message, severity: expired ? 'CRITICAL' : 'WARNING', driverId: dd.driverId });
+        seen.add(message);
+      }
+    }
+
     for (const a of toCreate) {
       await this.prisma.alert.create({ data: a });
     }
-    return { created: toCreate.length, scannedDocuments: docs.length, scannedDrivers: drivers.length };
+    return { created: toCreate.length, scannedDocuments: docs.length, scannedDrivers: drivers.length, scannedDriverDocuments: driverDocs.length };
   }
 
   async remove(id: string) {

@@ -33,9 +33,9 @@ export class StorageService {
     }
   }
 
-  buildKey(vehicleId: string, fileName: string): string {
+  buildKey(scope: string, id: string, fileName: string): string {
     const safe = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-    return `vehicles/${vehicleId}/${Date.now()}-${randomUUID().slice(0, 8)}-${safe}`;
+    return `${scope}/${id}/${Date.now()}-${randomUUID().slice(0, 8)}-${safe}`;
   }
 
   async getUploadUrl(key: string, contentType: string): Promise<string> {

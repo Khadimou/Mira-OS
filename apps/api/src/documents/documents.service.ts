@@ -86,7 +86,7 @@ export class DocumentsService {
 
   async createUploadUrl(dto: UploadUrlDto) {
     await this.ensureVehicle(dto.vehicleId);
-    const s3Key = this.storage.buildKey(dto.vehicleId, dto.fileName);
+    const s3Key = this.storage.buildKey('vehicles', dto.vehicleId, dto.fileName);
     const uploadUrl = await this.storage.getUploadUrl(s3Key, dto.contentType);
     return { uploadUrl, s3Key };
   }
