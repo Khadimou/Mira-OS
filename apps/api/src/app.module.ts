@@ -14,6 +14,7 @@ import { TrackersModule } from './trackers/trackers.module';
 import { SettingsModule } from './settings/settings.module';
 import { JournalModule } from './journal/journal.module';
 import { EquipmentModule } from './equipment/equipment.module';
+import { DocumentsModule } from './documents/documents.module';
 import { AuditInterceptor } from './core/interceptors/audit.interceptor';
 import { HealthController } from './health.controller';
 
@@ -36,6 +37,7 @@ import { HealthController } from './health.controller';
     SettingsModule,
     JournalModule,
     EquipmentModule,
+    DocumentsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],

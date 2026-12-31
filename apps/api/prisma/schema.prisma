@@ -179,6 +179,7 @@ model Vehicle {
   maintenanceOrders MaintenanceOrder[]
   dailyLogs        DailyLog[]
   equipment        Equipment[]
+  alerts           Alert[]
 
   @@map("vehicles")
 }
@@ -188,7 +189,8 @@ model VehicleDocument {
   vehicleId  String    @map("vehicle_id")
   type       String    // insurance, registration, technical_control...
   fileName   String    @map("file_name")
-  s3Key      String    @map("s3_key")
+  s3Key      String?   @map("s3_key")
+  url        String?   @map("file_url")
   expiryDate DateTime? @map("expiry_date")
   createdAt  DateTime  @default(now()) @map("created_at")
 
@@ -406,15 +408,18 @@ model Alert {
   id             String        @id @default(uuid())
   type           String        // overspeed, disconnect, geofence_exit, maintenance_due, doc_expiry
   vehicleTrackerId String?     @map("vehicle_tracker_id")
+  vehicleId      String?       @map("vehicle_id")
   message        String
   severity       AlertSeverity @default(WARNING)
   acknowledgedAt DateTime?     @map("acknowledged_at")
   createdAt      DateTime      @default(now()) @map("created_at")
 
   tracker VehicleTracker? @relation(fields: [vehicleTrackerId], references: [id])
+  vehicle Vehicle?        @relation(fields: [vehicleId], references: [id])
 
   @@index([type])
   @@index([createdAt])
+  @@index([vehicleId])
   @@map("alerts")
 }
 

@@ -13,6 +13,7 @@ type Alert = {
   acknowledgedAt?: string | null;
   createdAt: string;
   tracker?: { vehicle: { brand: string; model: string; plate: string } } | null;
+  vehicle?: { brand: string; model: string; plate: string } | null;
 };
 type ListResponse = { items: Alert[]; count: number; openCount: number };
 
@@ -31,6 +32,7 @@ export default function AlertsPage() {
   const [data, setData] = useState<ListResponse>({ items: [], count: 0, openCount: 0 });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [filterSeverity, setFilterSeverity] = useState('');
   const [filterAck, setFilterAck] = useState('false');
   const [form, setForm] = useState({ type: 'maintenance_due', message: '', severity: 'WARNING' });
@@ -61,8 +63,17 @@ export default function AlertsPage() {
     load();
   }
 
+  async function scanDocuments() {
+    setScanning(true);
+    try {
+      await apiFetch('/alerts/scan-documents', { method: 'POST' });
+      load();
+    } catch (err) { setError((err as Error).message); }
+    finally { setScanning(false); }
+  }
+
   return (
-    <AppShell title="Alertes" action={data && <span className="rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{data.openCount} ouverte(s)</span>}>
+    <AppShell title="Alertes" action={<div className="flex items-center gap-3"><button onClick={scanDocuments} disabled={scanning} className="rounded-lg border border-mira-600 px-4 py-2 text-sm font-semibold text-mira-600 hover:bg-mira-50 disabled:opacity-50">{scanning ? 'Scan...' : 'Scanner les echeances'}</button><span className="rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{data.openCount} ouverte(s)</span></div>}>
 
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
@@ -117,7 +128,7 @@ export default function AlertsPage() {
                 </div>
                 <p className="mt-2 font-medium text-slate-900">{a.message}</p>
                 <p className="mt-1 text-xs text-slate-400">
-                  {a.tracker?.vehicle ? `${a.tracker.vehicle.plate} · ` : ''}{new Date(a.createdAt).toLocaleString('fr-FR')}
+                  {a.vehicle?.plate ? `${a.vehicle.plate} · ` : a.tracker?.vehicle ? `${a.tracker.vehicle.plate} · ` : ''}{new Date(a.createdAt).toLocaleString('fr-FR')}
                 </p>
               </div>
               {!a.acknowledgedAt && (

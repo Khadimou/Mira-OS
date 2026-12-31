@@ -75,6 +75,7 @@ export class VehiclesService {
         type: dto.type,
         fileName: dto.fileName,
         s3Key: dto.s3Key,
+        url: dto.url,
         expiryDate: dto.expiryDate ? new Date(dto.expiryDate) : undefined,
       },
     });

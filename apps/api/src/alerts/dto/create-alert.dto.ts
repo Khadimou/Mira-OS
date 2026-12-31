@@ -20,4 +20,9 @@ export class CreateAlertDto {
   @IsOptional()
   @IsUUID()
   vehicleTrackerId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  vehicleId?: string;
 }

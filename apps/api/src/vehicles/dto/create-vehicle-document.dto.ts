@@ -10,9 +10,15 @@ export class CreateVehicleDocumentDto {
   @IsString()
   fileName!: string;
 
-  @ApiProperty({ example: 'vehicles/megane-001/assurance.pdf' })
+  @ApiProperty({ required: false, example: 'vehicles/megane-001/assurance.pdf' })
+  @IsOptional()
   @IsString()
-  s3Key!: string;
+  s3Key?: string;
+
+  @ApiProperty({ required: false, description: 'Lien externe' })
+  @IsOptional()
+  @IsString()
+  url?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()

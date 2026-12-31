@@ -18,7 +18,10 @@ export class AlertsService {
       this.prisma.alert.findMany({
         where,
         orderBy: [{ acknowledgedAt: 'asc' }, { createdAt: 'desc' }],
-        include: { tracker: { include: { vehicle: { select: { brand: true, model: true, plate: true } } } } },
+        include: {
+          tracker: { include: { vehicle: { select: { brand: true, model: true, plate: true } } } },
+          vehicle: { select: { brand: true, model: true, plate: true } },
+        },
       }),
       this.prisma.alert.count({ where: { acknowledgedAt: null } }),
     ]);
@@ -28,7 +31,7 @@ export class AlertsService {
   findOne(id: string) {
     return this.prisma.alert.findUniqueOrThrow({
       where: { id },
-      include: { tracker: { include: { vehicle: true } } },
+      include: { tracker: { include: { vehicle: true } }, vehicle: true },
     });
   }
 
@@ -43,6 +46,56 @@ export class AlertsService {
   async acknowledge(id: string) {
     await this.prisma.alert.findUniqueOrThrow({ where: { id } });
     return this.prisma.alert.update({ where: { id }, data: { acknowledgedAt: new Date() } });
+  }
+
+  // Genere des alertes doc_expiry idempotentes pour les documents vehicule et permis
+  // chauffeur expirant sous 30 jours. Declencheur externe (cron/GitHub Actions)
+  // car Render free dort apres 15 min.
+  async scanDocuments() {
+    const now = new Date();
+    const horizon = new Date();
+    horizon.setDate(horizon.getDate() + 30);
+
+    const existing = await this.prisma.alert.findMany({
+      where: { type: 'doc_expiry', acknowledgedAt: null },
+      select: { message: true },
+    });
+    const seen = new Set(existing.map((a) => a.message));
+
+    const docs = await this.prisma.vehicleDocument.findMany({
+      where: { expiryDate: { not: null, lte: horizon } },
+      include: { vehicle: { select: { id: true, plate: true } } },
+    });
+    const drivers = await this.prisma.driver.findMany({
+      where: { licenseExpiry: { lte: horizon } },
+      include: { user: { select: { firstName: true, lastName: true } } },
+    });
+
+    const toCreate: { type: string; message: string; severity: 'WARNING' | 'CRITICAL'; vehicleId?: string }[] = [];
+
+    for (const d of docs) {
+      const expired = d.expiryDate! < now;
+      const date = d.expiryDate!.toLocaleDateString('fr-FR');
+      const message = `${d.type} - ${d.vehicle.plate} ${expired ? 'expire' : 'expire'} le ${date} (${d.fileName})`;
+      if (!seen.has(message)) {
+        toCreate.push({ type: 'doc_expiry', message, severity: expired ? 'CRITICAL' : 'WARNING', vehicleId: d.vehicle.id });
+        seen.add(message);
+      }
+    }
+    for (const dr of drivers) {
+      const expired = dr.licenseExpiry < now;
+      const date = dr.licenseExpiry.toLocaleDateString('fr-FR');
+      const message = `permis - ${dr.user.firstName} ${dr.user.lastName} expire le ${date}`;
+      if (!seen.has(message)) {
+        toCreate.push({ type: 'doc_expiry', message, severity: expired ? 'CRITICAL' : 'WARNING' });
+        seen.add(message);
+      }
+    }
+
+    for (const a of toCreate) {
+      await this.prisma.alert.create({ data: a });
+    }
+    return { created: toCreate.length, scannedDocuments: docs.length, scannedDrivers: drivers.length };
   }
 
   async remove(id: string) {

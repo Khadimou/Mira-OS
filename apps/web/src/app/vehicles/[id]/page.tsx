@@ -14,7 +14,7 @@ type Vehicle = {
   vin: string;
   mileage: number;
   status: string;
-  documents: { id: string; type: string; fileName: string; expiryDate?: string }[];
+  documents: { id: string; type: string; fileName: string; expiryDate?: string; url?: string }[];
   trackers: { id: string; provider: string; deviceId: string; status: string; lastSeenAt?: string }[];
   driverContracts: { id: string; isActive: boolean; driver: { user: { firstName: string; lastName: string; email: string } } }[];
 };
@@ -72,8 +72,33 @@ export default function VehicleDetailPage({ params }: { params: { id: string } }
         </Panel>
         <Panel title="Documents">
           {vehicle.documents.length ? `${vehicle.documents.length} document(s)` : 'Aucun document'}
+          <Link href="/documents" className="mt-2 block text-xs font-medium text-mira-600 hover:underline">Gerer les documents →</Link>
         </Panel>
       </section>
+
+      {vehicle.documents.length > 0 && (
+        <section className="mt-6 rounded-xl bg-white p-6 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Documents & echeances</h2>
+          <div className="mt-4 space-y-2">
+            {vehicle.documents.map((d) => {
+              const status = docStatus(d.expiryDate);
+              return (
+                <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 px-4 py-2.5 text-sm">
+                  <div className="flex items-center gap-3">
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${status.cls}`}>{status.label}</span>
+                    <span className="font-medium text-slate-700">{DOC_TYPES[d.type] ?? d.type}</span>
+                    <span className="text-slate-400">{d.fileName}</span>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs text-slate-400">
+                    {d.expiryDate && <span>Expire le {new Date(d.expiryDate).toLocaleDateString('fr-FR')}</span>}
+                    {d.url && <a href={d.url} target="_blank" rel="noreferrer" className="font-medium text-mira-600 hover:underline">Ouvrir</a>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </AppShell>
   );
 }
@@ -84,4 +109,17 @@ function Kpi({ label, value }: { label: string; value: string }) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="font-semibold text-slate-900">{title}</h2><p className="mt-3 text-sm text-slate-600">{children}</p></div>;
+}
+
+const DOC_TYPES: Record<string, string> = {
+  insurance: 'Assurance', registration: 'Carte grise', technical_control: 'Visite technique', tax: 'Vignette / Taxe', other: 'Autre',
+};
+function docStatus(expiryDate?: string): { label: string; cls: string } {
+  if (!expiryDate) return { label: 'Sans echeance', cls: 'bg-slate-100 text-slate-500' };
+  const exp = new Date(expiryDate);
+  const now = new Date();
+  const soon = new Date(); soon.setDate(soon.getDate() + 30);
+  if (exp < now) return { label: 'Expire', cls: 'bg-red-100 text-red-700' };
+  if (exp <= soon) return { label: 'Expire bientot', cls: 'bg-amber-100 text-amber-700' };
+  return { label: 'A jour', cls: 'bg-green-100 text-green-700' };
 }

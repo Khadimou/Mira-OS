@@ -34,6 +34,12 @@ export class AlertsController {
   }
 
   @Roles('admin', 'manager')
+  @Post('scan-documents')
+  scanDocuments() {
+    return this.service.scanDocuments();
+  }
+
+  @Roles('admin', 'manager')
   @Patch(':id/acknowledge')
   acknowledge(@Param('id') id: string) {
     return this.service.acknowledge(id);
