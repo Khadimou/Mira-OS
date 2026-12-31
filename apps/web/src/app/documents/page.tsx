@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Field, TextInput, Select, SubmitButton, FormError } from '@/components/Form';
 import AppShell from '@/components/AppShell';
@@ -11,6 +11,7 @@ type Doc = {
   type: string;
   fileName: string;
   url?: string | null;
+  s3Key?: string | null;
   expiryDate?: string | null;
   expiryStatus: 'expired' | 'soon' | 'ok' | 'none';
   vehicle: { brand: string; model: string; plate: string };
@@ -36,6 +37,9 @@ export default function DocumentsPage() {
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+  const [storageEnabled, setStorageEnabled] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ vehicleId: '', type: 'insurance', fileName: '', url: '', expiryDate: '' });
 
   const load = useCallback(() => {
@@ -49,6 +53,7 @@ export default function DocumentsPage() {
       setVehicles(list);
       if (list[0]) setForm((f) => ({ ...f, vehicleId: list[0].id }));
     }).catch(() => {});
+    apiFetch<{ enabled: boolean }>('/documents/storage-status').then((r) => setStorageEnabled(r.enabled)).catch(() => {});
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -56,13 +61,33 @@ export default function DocumentsPage() {
     setError(''); setSaving(true);
     try {
       const payload: Record<string, unknown> = { vehicleId: form.vehicleId, type: form.type, fileName: form.fileName };
-      if (form.url) payload.url = form.url;
+      if (file && storageEnabled) {
+        const contentType = file.type || 'application/octet-stream';
+        const { uploadUrl, s3Key } = await apiFetch<{ uploadUrl: string; s3Key: string }>('/documents/upload-url', {
+          method: 'POST',
+          body: JSON.stringify({ vehicleId: form.vehicleId, fileName: form.fileName || file.name, contentType }),
+        });
+        const put = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } });
+        if (!put.ok) throw new Error(`Echec de l\u2019envoi du fichier (${put.status})`);
+        payload.s3Key = s3Key;
+      } else if (form.url) {
+        payload.url = form.url;
+      }
       if (form.expiryDate) payload.expiryDate = new Date(form.expiryDate).toISOString();
       await apiFetch('/documents', { method: 'POST', body: JSON.stringify(payload) });
       setForm((f) => ({ ...f, fileName: '', url: '', expiryDate: '' }));
+      setFile(null);
+      if (fileRef.current) fileRef.current.value = '';
       load();
     } catch (err) { setError((err as Error).message); }
     finally { setSaving(false); }
+  }
+
+  async function download(id: string) {
+    try {
+      const { downloadUrl } = await apiFetch<{ downloadUrl: string }>(`/documents/${id}/download-url`);
+      window.open(downloadUrl, '_blank', 'noopener');
+    } catch (err) { setError((err as Error).message); }
   }
 
   async function remove(id: string) {
@@ -100,7 +125,7 @@ export default function DocumentsPage() {
               {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </Select>
           </Field>
-          <Field label="Date d'expiration">
+          <Field label="Date d\u2019expiration">
             <TextInput type="date" value={form.expiryDate} onChange={(e) => setForm((f) => ({ ...f, expiryDate: e.target.value }))} />
           </Field>
         </div>
@@ -108,9 +133,16 @@ export default function DocumentsPage() {
           <Field label="Nom du fichier">
             <TextInput value={form.fileName} onChange={(e) => setForm((f) => ({ ...f, fileName: e.target.value }))} placeholder="assurance-2027.pdf" required />
           </Field>
-          <Field label="Lien (Drive, etc.)" hint="optionnel, en attendant le stockage S3">
-            <TextInput value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))} placeholder="https://..." />
-          </Field>
+          {storageEnabled ? (
+            <Field label="Fichier" hint="televerse vers le stockage securise (S3)">
+              <input ref={fileRef} type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-mira-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-mira-600 hover:file:bg-mira-100" />
+            </Field>
+          ) : (
+            <Field label="Lien (Drive, etc.)" hint="optionnel, en attendant le stockage S3">
+              <TextInput value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))} placeholder="https://..." />
+            </Field>
+          )}
         </div>
         <div className="mt-4"><SubmitButton loading={saving}>Ajouter</SubmitButton></div>
       </form>
@@ -147,7 +179,10 @@ export default function DocumentsPage() {
                   {d.url && <div><a href={d.url} target="_blank" rel="noreferrer" className="font-medium text-mira-600 hover:underline">Ouvrir le lien</a></div>}
                 </dl>
               </div>
-              <button onClick={() => remove(d.id)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50">Supprimer</button>
+              <div className="flex items-center gap-2">
+                {d.s3Key && <button onClick={() => download(d.id)} className="rounded-lg border border-mira-200 px-3 py-1.5 text-xs font-medium text-mira-600 hover:bg-mira-50">Telecharger</button>}
+                <button onClick={() => remove(d.id)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50">Supprimer</button>
+              </div>
             </div>
           </div>
         ))}

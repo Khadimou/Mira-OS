@@ -4,6 +4,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { DocumentsService } from './documents.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
+import { UploadUrlDto } from './dto/upload-url.dto';
 
 @ApiTags('Documents')
 @ApiBearerAuth()
@@ -19,6 +20,24 @@ export class DocumentsController {
     @Query('status') status?: string,
   ) {
     return this.service.findAll({ vehicleId, type, status });
+  }
+
+  @Roles('admin', 'manager', 'viewer')
+  @Get('storage-status')
+  storageStatus() {
+    return this.service.storageEnabled();
+  }
+
+  @Roles('admin', 'manager')
+  @Post('upload-url')
+  uploadUrl(@Body() dto: UploadUrlDto) {
+    return this.service.createUploadUrl(dto);
+  }
+
+  @Roles('admin', 'manager', 'viewer')
+  @Get(':id/download-url')
+  downloadUrl(@Param('id') id: string) {
+    return this.service.getDownloadUrl(id);
   }
 
   @Roles('admin', 'manager')

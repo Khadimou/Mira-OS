@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
+import { UploadUrlDto } from './dto/upload-url.dto';
+import { StorageService } from './storage.service';
 
 const SOON_DAYS = 30;
 
@@ -20,7 +22,10 @@ function expiryStatus(expiryDate: Date | null): ExpiryStatus {
 
 @Injectable()
 export class DocumentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   async findAll(filters: { vehicleId?: string; type?: string; status?: string }) {
     const where: Prisma.VehicleDocumentWhereInput = {};
@@ -77,6 +82,25 @@ export class DocumentsService {
   async remove(id: string) {
     await this.prisma.vehicleDocument.findUniqueOrThrow({ where: { id } });
     return this.prisma.vehicleDocument.delete({ where: { id } });
+  }
+
+  async createUploadUrl(dto: UploadUrlDto) {
+    await this.ensureVehicle(dto.vehicleId);
+    const s3Key = this.storage.buildKey(dto.vehicleId, dto.fileName);
+    const uploadUrl = await this.storage.getUploadUrl(s3Key, dto.contentType);
+    return { uploadUrl, s3Key };
+  }
+
+  async getDownloadUrl(id: string) {
+    const doc = await this.prisma.vehicleDocument.findUnique({ where: { id } });
+    if (!doc) throw new NotFoundException('Document not found');
+    if (!doc.s3Key) throw new BadRequestException('Ce document est un lien externe, pas de fichier stocke.');
+    const downloadUrl = await this.storage.getDownloadUrl(doc.s3Key);
+    return { downloadUrl };
+  }
+
+  storageEnabled() {
+    return { enabled: this.storage.isEnabled() };
   }
 
   private async ensureVehicle(vehicleId: string) {
