@@ -25,7 +25,7 @@ export default function AssignVehiclePage() {
   useEffect(() => {
     apiFetch<Vehicle[]>('/vehicles')
       .then((list) => {
-        const usable = list.filter((v) => v.status === 'ACTIVE');
+        const usable = list.filter((v) => v.status !== 'SOLD');
         setVehicles(usable);
         if (usable[0]) setForm((f) => ({ ...f, vehicleId: usable[0].id }));
       })
@@ -59,7 +59,7 @@ export default function AssignVehiclePage() {
       <form onSubmit={submit} className="mt-6 max-w-xl space-y-5 rounded-xl bg-white p-6 shadow-sm">
         <FormError message={error} />
 
-        <Field label="Véhicule" hint="véhicules actifs uniquement">
+        <Field label="Véhicule" hint="hors véhicules vendus">
           <Select value={form.vehicleId} onChange={(e) => setForm((f) => ({ ...f, vehicleId: e.target.value }))} required>
             <option value="" disabled>Sélectionner…</option>
             {vehicles.map((v) => (
@@ -81,7 +81,7 @@ export default function AssignVehiclePage() {
         </Field>
 
         {!vehicles.length && !error && (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">Aucun véhicule actif disponible.</p>
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">Aucun véhicule disponible.</p>
         )}
 
         <div className="flex items-center gap-3 pt-2">
