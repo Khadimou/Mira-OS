@@ -15,11 +15,21 @@ datasource db {
 // ============================================
 
 model Company {
-  id        String   @id @default(uuid())
-  name      String
-  siren     String?  @unique
-  address   String?
-  createdAt DateTime @default(now()) @map("created_at")
+  id             String   @id @default(uuid())
+  name           String
+  commercialName String?  @map("commercial_name")
+  legalForm      String?  @map("legal_form")
+  siren          String?  @unique
+  rccm           String?
+  ninea          String?
+  capital        Decimal? @db.Decimal(14, 2)
+  president      String?
+  phone          String?
+  email          String?
+  address        String?
+  country        String?
+  currency       String?
+  createdAt      DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   legalEntities LegalEntity[]
@@ -150,6 +160,12 @@ model Vehicle {
   status          VehicleStatus @default(ACTIVE)
   acquisitionDate DateTime?     @map("acquisition_date")
   acquisitionCost Decimal?      @map("acquisition_cost") @db.Decimal(12, 2)
+  internalId            String?   @unique @map("internal_id")
+  fuelType              String?   @map("fuel_type")
+  transmission          String?
+  previousPlate         String?   @map("previous_plate")
+  firstRegistrationDate DateTime? @map("first_registration_date")
+  gpsProvider           String?   @map("gps_provider")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
@@ -299,6 +315,8 @@ enum ExpenseCategory {
   TAX
   CLEANING
   LEASE
+  EQUIPMENT
+  TELECOM
   OTHER
 }
 

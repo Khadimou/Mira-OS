@@ -25,6 +25,12 @@ export default function NewVehiclePage() {
     status: 'ACTIVE',
     acquisitionDate: '',
     acquisitionCost: '',
+    internalId: '',
+    fuelType: '',
+    transmission: '',
+    previousPlate: '',
+    firstRegistrationDate: '',
+    gpsProvider: '',
   });
 
   useEffect(() => {
@@ -56,6 +62,12 @@ export default function NewVehiclePage() {
       };
       if (form.acquisitionDate) payload.acquisitionDate = new Date(form.acquisitionDate).toISOString();
       if (form.acquisitionCost !== '') payload.acquisitionCost = Number(form.acquisitionCost);
+      if (form.internalId) payload.internalId = form.internalId;
+      if (form.fuelType) payload.fuelType = form.fuelType;
+      if (form.transmission) payload.transmission = form.transmission;
+      if (form.previousPlate) payload.previousPlate = form.previousPlate;
+      if (form.firstRegistrationDate) payload.firstRegistrationDate = new Date(form.firstRegistrationDate).toISOString();
+      if (form.gpsProvider) payload.gpsProvider = form.gpsProvider;
       const created = await apiFetch<{ id: string }>('/vehicles', {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -126,6 +138,30 @@ export default function NewVehiclePage() {
           <Field label="Coût d'acquisition (FCFA)" hint="optionnel">
             <TextInput type="number" value={form.acquisitionCost} onChange={(e) => update('acquisitionCost', e.target.value)} min={0} step="0.01" />
           </Field>
+        </div>
+
+        <div className="border-t border-slate-100 pt-5">
+          <span className="mb-3 block text-sm font-semibold text-slate-700">Détails techniques</span>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Identifiant interne" hint="ex. MIR-VEH-001">
+              <TextInput value={form.internalId} onChange={(e) => update('internalId', e.target.value)} placeholder="MIR-VEH-001" />
+            </Field>
+            <Field label="Motorisation">
+              <TextInput value={form.fuelType} onChange={(e) => update('fuelType', e.target.value)} placeholder="1.5 dCi Diesel" />
+            </Field>
+            <Field label="Transmission">
+              <TextInput value={form.transmission} onChange={(e) => update('transmission', e.target.value)} placeholder="Manuelle" />
+            </Field>
+            <Field label="Ancienne immatriculation">
+              <TextInput value={form.previousPlate} onChange={(e) => update('previousPlate', e.target.value)} placeholder="DL-9337-E" />
+            </Field>
+            <Field label="1re mise en circulation">
+              <TextInput type="date" value={form.firstRegistrationDate} onChange={(e) => update('firstRegistrationDate', e.target.value)} />
+            </Field>
+            <Field label="GPS / Télématique">
+              <TextInput value={form.gpsProvider} onChange={(e) => update('gpsProvider', e.target.value)} placeholder="SenFlote" />
+            </Field>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 pt-2">

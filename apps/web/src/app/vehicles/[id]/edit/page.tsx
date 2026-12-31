@@ -16,6 +16,12 @@ type Vehicle = {
   plate: string;
   mileage: number;
   status: string;
+  internalId?: string | null;
+  fuelType?: string | null;
+  transmission?: string | null;
+  previousPlate?: string | null;
+  firstRegistrationDate?: string | null;
+  gpsProvider?: string | null;
 };
 
 export default function EditVehiclePage() {
@@ -27,6 +33,7 @@ export default function EditVehiclePage() {
   const [ready, setReady] = useState(false);
   const [form, setForm] = useState({
     brand: '', model: '', year: 2024, vin: '', plate: '', mileage: 0, status: 'ACTIVE',
+    internalId: '', fuelType: '', transmission: '', previousPlate: '', firstRegistrationDate: '', gpsProvider: '',
   });
 
   useEffect(() => {
@@ -35,6 +42,10 @@ export default function EditVehiclePage() {
         setForm({
           brand: v.brand, model: v.model, year: v.year, vin: v.vin,
           plate: v.plate, mileage: v.mileage, status: v.status,
+          internalId: v.internalId ?? '', fuelType: v.fuelType ?? '',
+          transmission: v.transmission ?? '', previousPlate: v.previousPlate ?? '',
+          firstRegistrationDate: v.firstRegistrationDate ? v.firstRegistrationDate.slice(0, 10) : '',
+          gpsProvider: v.gpsProvider ?? '',
         });
         setReady(true);
       })
@@ -59,6 +70,12 @@ export default function EditVehiclePage() {
           plate: form.plate,
           mileage: Number(form.mileage),
           status: form.status,
+          internalId: form.internalId || null,
+          fuelType: form.fuelType || null,
+          transmission: form.transmission || null,
+          previousPlate: form.previousPlate || null,
+          firstRegistrationDate: form.firstRegistrationDate ? new Date(form.firstRegistrationDate).toISOString() : null,
+          gpsProvider: form.gpsProvider || null,
         }),
       });
       router.push(`/vehicles/${id}`);
@@ -112,6 +129,30 @@ export default function EditVehiclePage() {
                 <option value="SOLD">Vendu</option>
               </Select>
             </Field>
+          </div>
+
+          <div className="border-t border-slate-100 pt-5">
+            <span className="mb-3 block text-sm font-semibold text-slate-700">Détails techniques</span>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Identifiant interne" hint="ex. MIR-VEH-001">
+                <TextInput value={form.internalId} onChange={(e) => update('internalId', e.target.value)} placeholder="MIR-VEH-001" />
+              </Field>
+              <Field label="Motorisation">
+                <TextInput value={form.fuelType} onChange={(e) => update('fuelType', e.target.value)} placeholder="1.5 dCi Diesel" />
+              </Field>
+              <Field label="Transmission">
+                <TextInput value={form.transmission} onChange={(e) => update('transmission', e.target.value)} placeholder="Manuelle" />
+              </Field>
+              <Field label="Ancienne immatriculation">
+                <TextInput value={form.previousPlate} onChange={(e) => update('previousPlate', e.target.value)} placeholder="DL-9337-E" />
+              </Field>
+              <Field label="1re mise en circulation">
+                <TextInput type="date" value={form.firstRegistrationDate} onChange={(e) => update('firstRegistrationDate', e.target.value)} />
+              </Field>
+              <Field label="GPS / Télématique">
+                <TextInput value={form.gpsProvider} onChange={(e) => update('gpsProvider', e.target.value)} placeholder="SenFlote" />
+              </Field>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 pt-2">

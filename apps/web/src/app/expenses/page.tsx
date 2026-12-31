@@ -20,7 +20,8 @@ type ListResponse = { items: Expense[]; total: number; count: number };
 
 const CATEGORIES: Record<string, string> = {
   FUEL: 'Carburant', INSURANCE: 'Assurance', MAINTENANCE: 'Entretien', TOLL: 'Péage',
-  PARKING: 'Stationnement', TAX: 'Taxe', CLEANING: 'Nettoyage', LEASE: 'Leasing', OTHER: 'Autre',
+  PARKING: 'Stationnement', TAX: 'Taxe', CLEANING: 'Nettoyage', LEASE: 'Leasing',
+  EQUIPMENT: 'Équipement', TELECOM: 'Télécom', OTHER: 'Autre',
 };
 
 export default function ExpensesPage() {

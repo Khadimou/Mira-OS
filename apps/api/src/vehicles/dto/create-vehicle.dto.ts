@@ -50,4 +50,34 @@ export class CreateVehicleDto {
   @IsNumber()
   @Min(0)
   acquisitionCost?: number;
+
+  @ApiProperty({ required: false, example: 'MIR-VEH-001' })
+  @IsOptional()
+  @IsString()
+  internalId?: string;
+
+  @ApiProperty({ required: false, example: '1.5 dCi Diesel' })
+  @IsOptional()
+  @IsString()
+  fuelType?: string;
+
+  @ApiProperty({ required: false, example: 'Manuelle' })
+  @IsOptional()
+  @IsString()
+  transmission?: string;
+
+  @ApiProperty({ required: false, example: 'DL-9337-E' })
+  @IsOptional()
+  @IsString()
+  previousPlate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsDateString()
+  firstRegistrationDate?: string;
+
+  @ApiProperty({ required: false, example: 'SenFlote' })
+  @IsOptional()
+  @IsString()
+  gpsProvider?: string;
 }

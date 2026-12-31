@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { CompaniesService } from '../services/companies.service';
 import { CreateCompanyDto } from '../dto/create-company.dto';
+import { UpdateCompanyDto } from '../dto/update-company.dto';
 import { CreateLegalEntityDto } from '../dto/create-legal-entity.dto';
 
 @ApiTags('Companies')
@@ -27,6 +28,12 @@ export class CompaniesController {
   @Post('companies')
   create(@Body() dto: CreateCompanyDto) {
     return this.companiesService.create(dto);
+  }
+
+  @Roles('admin')
+  @Patch('companies/:id')
+  update(@Param('id') id: string, @Body() dto: UpdateCompanyDto) {
+    return this.companiesService.update(id, dto);
   }
 
   @Roles('admin')

@@ -41,6 +41,7 @@ export class VehiclesService {
         ...dto,
         acquisitionDate: dto.acquisitionDate ? new Date(dto.acquisitionDate) : undefined,
         acquisitionCost: dto.acquisitionCost,
+        firstRegistrationDate: dto.firstRegistrationDate ? new Date(dto.firstRegistrationDate) : undefined,
       },
     });
   }
@@ -58,6 +59,7 @@ export class VehiclesService {
       data: {
         ...dto,
         acquisitionDate: dto.acquisitionDate ? new Date(dto.acquisitionDate) : undefined,
+        firstRegistrationDate: dto.firstRegistrationDate ? new Date(dto.firstRegistrationDate) : undefined,
       },
     });
   }
