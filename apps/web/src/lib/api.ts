@@ -12,6 +12,14 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   });
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      typeof window !== 'undefined' &&
+      !window.location.pathname.startsWith('/login')
+    ) {
+      localStorage.removeItem('mira_access_token');
+      window.location.href = '/login';
+    }
     const error = await response.json().catch(() => ({ message: response.statusText }));
     throw new Error(error.message ?? 'API error');
   }

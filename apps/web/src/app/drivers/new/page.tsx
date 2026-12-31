@@ -37,24 +37,24 @@ export default function NewDriverPage() {
     setError('');
     setLoading(true);
     try {
-      let userId = existingUserId;
+      const commonProfile = {
+        licenseNumber: profile.licenseNumber,
+        licenseExpiry: new Date(profile.licenseExpiry).toISOString(),
+        ...(profile.phone ? { phone: profile.phone } : {}),
+      };
+      // Creation atomique cote API : user + chauffeur dans une seule transaction
       if (mode === 'new') {
-        const created = await apiFetch<{ user?: { id: string }; id?: string }>('/auth/register', {
+        await apiFetch('/drivers', {
           method: 'POST',
-          body: JSON.stringify(newUser),
+          body: JSON.stringify({ user: newUser, ...commonProfile }),
         });
-        userId = created.user?.id ?? created.id ?? '';
+      } else {
+        if (!existingUserId) throw new Error('Utilisateur non résolu');
+        await apiFetch('/drivers', {
+          method: 'POST',
+          body: JSON.stringify({ userId: existingUserId, ...commonProfile }),
+        });
       }
-      if (!userId) throw new Error('Utilisateur non résolu');
-      await apiFetch('/drivers', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId,
-          licenseNumber: profile.licenseNumber,
-          licenseExpiry: new Date(profile.licenseExpiry).toISOString(),
-          ...(profile.phone ? { phone: profile.phone } : {}),
-        }),
-      });
       router.push('/drivers');
     } catch (err) {
       setError((err as Error).message);

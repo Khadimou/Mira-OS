@@ -1,4 +1,5 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateDriverDto } from './dto/create-driver.dto';
 import { UpdateDriverDto } from './dto/update-driver.dto';
@@ -29,15 +30,64 @@ export class DriversService {
   }
 
   async create(dto: CreateDriverDto) {
-    return this.prisma.driver.create({
-      data: {
-        userId: dto.userId,
-        licenseNumber: dto.licenseNumber,
-        licenseExpiry: new Date(dto.licenseExpiry),
-        phone: dto.phone,
+    if (!dto.userId && !dto.user) {
+      throw new BadRequestException('userId ou user est requis');
+    }
+
+    // Hash hors transaction pour limiter sa duree (latence Neon)
+    const passwordHash =
+      !dto.userId && dto.user ? await bcrypt.hash(dto.user.password, 10) : undefined;
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        let userId = dto.userId;
+
+        if (!userId && dto.user) {
+          const email = dto.user.email.toLowerCase();
+          const existing = await tx.user.findUnique({
+            where: { email },
+            include: { driver: true },
+          });
+
+          if (existing) {
+            if (existing.driver) {
+              throw new ConflictException('Cet utilisateur est deja chauffeur');
+            }
+            // Recovery : rattache un compte orphelin (cree sans profil chauffeur)
+            userId = existing.id;
+          } else {
+            const viewerRole = await tx.role.findUnique({ where: { name: 'viewer' } });
+            const createdUser = await tx.user.create({
+              data: {
+                companyId: dto.user.companyId,
+                email,
+                firstName: dto.user.firstName,
+                lastName: dto.user.lastName,
+                passwordHash,
+                roles: viewerRole ? { create: { roleId: viewerRole.id } } : undefined,
+              },
+            });
+            userId = createdUser.id;
+          }
+        } else if (userId) {
+          const existingDriver = await tx.driver.findUnique({ where: { userId } });
+          if (existingDriver) {
+            throw new ConflictException('Cet utilisateur est deja chauffeur');
+          }
+        }
+
+        return tx.driver.create({
+          data: {
+            userId: userId!,
+            licenseNumber: dto.licenseNumber,
+            licenseExpiry: new Date(dto.licenseExpiry),
+            phone: dto.phone,
+          },
+          include: { user: true },
+        });
       },
-      include: { user: true },
-    });
+      { timeout: 15000, maxWait: 10000 },
+    );
   }
 
   async update(id: string, dto: UpdateDriverDto) {

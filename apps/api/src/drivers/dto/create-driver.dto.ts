@@ -1,10 +1,49 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsEmail,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
-export class CreateDriverDto {
+export class NewDriverUserDto {
   @ApiProperty()
   @IsUUID()
-  userId!: string;
+  companyId!: string;
+
+  @ApiProperty({ example: 'chauffeur@mira.studio' })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({ example: 'Cheikh' })
+  @IsString()
+  firstName!: string;
+
+  @ApiProperty({ example: 'Diop' })
+  @IsString()
+  lastName!: string;
+
+  @ApiProperty({ example: 'StrongPassword2026!' })
+  @IsString()
+  @MinLength(8)
+  password!: string;
+}
+
+export class CreateDriverDto {
+  @ApiProperty({ required: false, description: 'ID d un utilisateur existant' })
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+
+  @ApiProperty({ required: false, type: NewDriverUserDto, description: 'Creer un nouvel utilisateur en meme temps que le chauffeur' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => NewDriverUserDto)
+  user?: NewDriverUserDto;
 
   @ApiProperty({ example: 'FR123456789' })
   @IsString()
