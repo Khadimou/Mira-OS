@@ -24,6 +24,7 @@ const NAV: NavGroup[] = [
       { href: '/vehicles', label: 'Vehicules' },
       { href: '/drivers', label: 'Chauffeurs' },
       { href: '/maintenance', label: 'Maintenance' },
+      { href: '/equipment', label: 'Equipements' },
       { href: '/suppliers', label: 'Fournisseurs' },
     ],
   },

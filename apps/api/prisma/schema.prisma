@@ -34,6 +34,7 @@ model Company {
 
   legalEntities LegalEntity[]
   users         User[]
+  equipment     Equipment[]
 
   @@map("companies")
 }
@@ -177,6 +178,7 @@ model Vehicle {
   expenses         Expense[]
   maintenanceOrders MaintenanceOrder[]
   dailyLogs        DailyLog[]
+  equipment        Equipment[]
 
   @@map("vehicles")
 }
@@ -257,6 +259,12 @@ model Driver {
   licenseNumber String    @map("license_number")
   licenseExpiry DateTime  @map("license_expiry")
   phone         String?
+  dateOfBirth      DateTime? @map("date_of_birth")
+  address          String?
+  nationalId       String?   @map("national_id")
+  hireDate         DateTime? @map("hire_date")
+  emergencyContact String?   @map("emergency_contact")
+  emergencyPhone   String?   @map("emergency_phone")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
@@ -444,4 +452,34 @@ model Setting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("settings")
+}
+
+
+enum EquipmentStatus {
+  IN_SERVICE
+  ASSIGNED
+  IN_REPAIR
+  RETIRED
+}
+
+model Equipment {
+  id                String          @id @default(uuid())
+  companyId         String          @map("company_id")
+  name              String
+  category          String          // phone, keys, computer, gps, tool, other
+  serialNumber      String?         @map("serial_number")
+  acquisitionDate   DateTime?       @map("acquisition_date")
+  acquisitionCost   Decimal?        @map("acquisition_cost") @db.Decimal(12, 2)
+  status            EquipmentStatus @default(IN_SERVICE)
+  assignedVehicleId String?         @map("assigned_vehicle_id")
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  company         Company  @relation(fields: [companyId], references: [id])
+  assignedVehicle Vehicle? @relation(fields: [assignedVehicleId], references: [id])
+
+  @@index([companyId])
+  @@index([assignedVehicleId])
+  @@map("equipment")
 }

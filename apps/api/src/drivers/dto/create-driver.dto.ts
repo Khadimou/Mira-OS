@@ -57,4 +57,34 @@ export class CreateDriverDto {
   @IsOptional()
   @IsString()
   phone?: string;
+
+  @ApiProperty({ required: false, example: '1988-05-12' })
+  @IsOptional()
+  @IsDateString()
+  dateOfBirth?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @ApiProperty({ required: false, description: 'Numero CNI / piece d identite' })
+  @IsOptional()
+  @IsString()
+  nationalId?: string;
+
+  @ApiProperty({ required: false, example: '2027-01-01' })
+  @IsOptional()
+  @IsDateString()
+  hireDate?: string;
+
+  @ApiProperty({ required: false, description: 'Contact d urgence (nom)' })
+  @IsOptional()
+  @IsString()
+  emergencyContact?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  emergencyPhone?: string;
 }

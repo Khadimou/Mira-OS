@@ -20,7 +20,7 @@ export default function NewDriverPage() {
 
   const [newUser, setNewUser] = useState({ companyId: '', email: '', firstName: '', lastName: '', password: '' });
   const [existingUserId, setExistingUserId] = useState('');
-  const [profile, setProfile] = useState({ licenseNumber: '', licenseExpiry: '', phone: '' });
+  const [profile, setProfile] = useState({ licenseNumber: '', licenseExpiry: '', phone: '', dateOfBirth: '', address: '', nationalId: '', hireDate: '', emergencyContact: '', emergencyPhone: '' });
 
   useEffect(() => {
     apiFetch<Company[]>('/companies')
@@ -41,6 +41,12 @@ export default function NewDriverPage() {
         licenseNumber: profile.licenseNumber,
         licenseExpiry: new Date(profile.licenseExpiry).toISOString(),
         ...(profile.phone ? { phone: profile.phone } : {}),
+        ...(profile.dateOfBirth ? { dateOfBirth: new Date(profile.dateOfBirth).toISOString() } : {}),
+        ...(profile.address ? { address: profile.address } : {}),
+        ...(profile.nationalId ? { nationalId: profile.nationalId } : {}),
+        ...(profile.hireDate ? { hireDate: new Date(profile.hireDate).toISOString() } : {}),
+        ...(profile.emergencyContact ? { emergencyContact: profile.emergencyContact } : {}),
+        ...(profile.emergencyPhone ? { emergencyPhone: profile.emergencyPhone } : {}),
       };
       // Creation atomique cote API : user + chauffeur dans une seule transaction
       if (mode === 'new') {
@@ -128,8 +134,30 @@ export default function NewDriverPage() {
             </Field>
           </div>
           <Field label="Téléphone" hint="optionnel">
-            <TextInput value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="+33 6 12 34 56 78" />
+            <TextInput value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="+221 77 123 45 67" />
           </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Date de naissance" hint="optionnel">
+              <TextInput type="date" value={profile.dateOfBirth} onChange={(e) => setProfile((p) => ({ ...p, dateOfBirth: e.target.value }))} />
+            </Field>
+            <Field label="Date d'embauche" hint="optionnel">
+              <TextInput type="date" value={profile.hireDate} onChange={(e) => setProfile((p) => ({ ...p, hireDate: e.target.value }))} />
+            </Field>
+          </div>
+          <Field label="N° CNI / pièce d'identité" hint="optionnel">
+            <TextInput value={profile.nationalId} onChange={(e) => setProfile((p) => ({ ...p, nationalId: e.target.value }))} />
+          </Field>
+          <Field label="Adresse" hint="optionnel">
+            <TextInput value={profile.address} onChange={(e) => setProfile((p) => ({ ...p, address: e.target.value }))} />
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Contact d'urgence" hint="optionnel">
+              <TextInput value={profile.emergencyContact} onChange={(e) => setProfile((p) => ({ ...p, emergencyContact: e.target.value }))} placeholder="Nom" />
+            </Field>
+            <Field label="Tél. d'urgence" hint="optionnel">
+              <TextInput value={profile.emergencyPhone} onChange={(e) => setProfile((p) => ({ ...p, emergencyPhone: e.target.value }))} placeholder="+221 77 ..." />
+            </Field>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 pt-2">

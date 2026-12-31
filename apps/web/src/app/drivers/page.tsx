@@ -32,16 +32,19 @@ export default function DriversPage() {
           const vehicle = driver.contracts[0]?.vehicle;
           return (
             <div key={driver.id} className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-900">{driver.user.firstName} {driver.user.lastName}</h2>
+              <Link href={`/drivers/${driver.id}`} className="text-xl font-semibold text-slate-900 hover:text-mira-700">{driver.user.firstName} {driver.user.lastName}</Link>
               <p className="mt-1 text-sm text-slate-500">{driver.user.email}</p>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-slate-500">Permis</dt><dd>{driver.licenseNumber}</dd></div>
                 <div className="flex justify-between"><dt className="text-slate-500">Expiration</dt><dd>{new Date(driver.licenseExpiry).toLocaleDateString('fr-FR')}</dd></div>
                 <div className="flex justify-between"><dt className="text-slate-500">Véhicule</dt><dd>{vehicle ? `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` : 'Aucun'}</dd></div>
               </dl>
-              <Link href={`/drivers/${driver.id}/assign`} className="mt-4 inline-block text-sm font-medium text-mira-600 hover:underline">
-                {vehicle ? 'Changer de véhicule' : '+ Affecter un véhicule'}
-              </Link>
+              <div className="mt-4 flex gap-4">
+                <Link href={`/drivers/${driver.id}`} className="text-sm font-medium text-mira-600 hover:underline">Voir la fiche</Link>
+                <Link href={`/drivers/${driver.id}/assign`} className="text-sm font-medium text-slate-500 hover:underline">
+                  {vehicle ? 'Changer de véhicule' : '+ Affecter un véhicule'}
+                </Link>
+              </div>
             </div>
           );
         })}
