@@ -68,7 +68,7 @@ export default function DocumentsPage() {
           body: JSON.stringify({ vehicleId: form.vehicleId, fileName: form.fileName || file.name, contentType }),
         });
         const put = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } });
-        if (!put.ok) throw new Error(`Echec de l\u2019envoi du fichier (${put.status})`);
+        if (!put.ok) throw new Error(`Echec de l'envoi du fichier (${put.status})`);
         payload.s3Key = s3Key;
       } else if (form.url) {
         payload.url = form.url;
@@ -125,7 +125,7 @@ export default function DocumentsPage() {
               {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </Select>
           </Field>
-          <Field label="Date d\u2019expiration">
+          <Field label="Date d'expiration">
             <TextInput type="date" value={form.expiryDate} onChange={(e) => setForm((f) => ({ ...f, expiryDate: e.target.value }))} />
           </Field>
         </div>
