@@ -1,0 +1,46 @@
+name: Scan echeances documents
+
+# Scan quotidien des documents (vehicule + chauffeur) et permis expirant
+# sous 30 jours -> cree des alertes doc_expiry idempotentes.
+# Render (free) dort apres 15 min : on le reveille d'abord via /health.
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # tous les jours a 06:00 UTC (07:00 Paris hiver)
+  workflow_dispatch: {}    # declenchement manuel possible
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login puis scan des echeances
+        env:
+          API: https://mira-os.onrender.com/api/v1
+          EMAIL: ${{ secrets.MIRA_ADMIN_EMAIL }}
+          PASSWORD: ${{ secrets.MIRA_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          echo "Reveil de Render (cold start possible)..."
+          for i in $(seq 1 8); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 70 "$API/health" || echo 000)
+            echo "  tentative $i -> HTTP $code"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+
+          echo "Authentification..."
+          TOKEN=$(curl -s --max-time 70 -X POST "$API/auth/login" \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}" | jq -r '.accessToken')
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "::error::Login echoue (verifier les secrets MIRA_ADMIN_EMAIL / MIRA_ADMIN_PASSWORD)"
+            exit 1
+          fi
+
+          echo "Scan des echeances..."
+          RESP=$(curl -s --max-time 70 -X POST "$API/alerts/scan-documents" \
+            -H "Authorization: Bearer $TOKEN")
+          echo "Reponse: $RESP"
+          echo "$RESP" | jq -e '.created' >/dev/null || { echo "::error::Reponse scan inattendue"; exit 1; }
+          echo "OK - $(echo "$RESP" | jq -r '.created') alerte(s) creee(s)."
