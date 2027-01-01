@@ -2,7 +2,8 @@ name: Scan echeances documents
 
 # Scan quotidien des documents (vehicule + chauffeur) et permis expirant
 # sous 30 jours -> cree des alertes doc_expiry idempotentes.
-# Render (free) dort apres 15 min : on le reveille d'abord via /health.
+# Render (free) dort apres 15 min : on le reveille d'abord via /health,
+# puis on retente le login tant que Render finit de demarrer.
 
 on:
   schedule:
@@ -19,28 +20,39 @@ jobs:
           EMAIL: ${{ secrets.MIRA_ADMIN_EMAIL }}
           PASSWORD: ${{ secrets.MIRA_ADMIN_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
 
           echo "Reveil de Render (cold start possible)..."
-          for i in $(seq 1 8); do
+          for i in $(seq 1 10); do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 70 "$API/health" || echo 000)
-            echo "  tentative $i -> HTTP $code"
-            [ "$code" = "200" ] && break
+            echo "  health tentative $i -> HTTP $code"
+            [ "$code" = "200" ] && break || true
             sleep 10
           done
 
-          echo "Authentification..."
-          TOKEN=$(curl -s --max-time 70 -X POST "$API/auth/login" \
-            -H 'Content-Type: application/json' \
-            -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}" | jq -r '.accessToken')
-          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
-            echo "::error::Login echoue (verifier les secrets MIRA_ADMIN_EMAIL / MIRA_ADMIN_PASSWORD)"
+          echo "Authentification (avec retry)..."
+          TOKEN=""
+          for i in $(seq 1 6); do
+            BODY=$(curl -s --max-time 70 -X POST "$API/auth/login" \
+              -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}" || echo '')
+            TOKEN=$(echo "$BODY" | jq -r '.accessToken // empty' 2>/dev/null || echo '')
+            if [ -n "$TOKEN" ]; then echo "  login OK (tentative $i)"; break; fi
+            echo "  login tentative $i KO, nouvel essai dans 10s..."
+            sleep 10
+          done
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Login impossible apres 6 tentatives (secrets ou API indisponible)"
             exit 1
           fi
 
           echo "Scan des echeances..."
           RESP=$(curl -s --max-time 70 -X POST "$API/alerts/scan-documents" \
-            -H "Authorization: Bearer $TOKEN")
+            -H "Authorization: Bearer $TOKEN" || echo '')
           echo "Reponse: $RESP"
-          echo "$RESP" | jq -e '.created' >/dev/null || { echo "::error::Reponse scan inattendue"; exit 1; }
-          echo "OK - $(echo "$RESP" | jq -r '.created') alerte(s) creee(s)."
+          CREATED=$(echo "$RESP" | jq -r '.created // empty' 2>/dev/null || echo '')
+          if [ -z "$CREATED" ]; then
+            echo "::error::Reponse scan inattendue"
+            exit 1
+          fi
+          echo "OK - $CREATED alerte(s) creee(s)."
